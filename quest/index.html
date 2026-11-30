@@ -972,7 +972,7 @@ button.job-opt:not(:disabled):hover { border-color:color-mix(in srgb, var(--jc) 
         <div class="sub-head"><span>📝 월별 회고록</span><button class="btn btn-sm btn-ghost" type="button" id="btnRetroToggle">펼치기</button></div>
         <div class="retro-months" id="retroMonths"></div>
         <div id="retroEditor"></div>
-        <p class="foot-note">회고록은 달이 끝난 다음 날(매월 1일)부터 쓸 수 있습니다. 점수: 작성 기본 50 + 질문 5개 각 최대 30(20자 이상 15, 80자 이상 30 · 다음 달 목표는 10자/40자) + 만족도 별점 10 + 다음 달 7일까지 처음 제출하면 기한 보너스 40 = 최대 250XP. XP는 처음 제출한 날에 들어가고, 이후 고쳐 쓰면 점수도 다시 계산됩니다.</p>
+        <p class="foot-note">회고록은 그 달 말일 당일부터 쓸 수 있습니다(말일에 처음 제출하면 XP는 그 달 시즌에 들어갑니다). 점수: 작성 기본 50 + 질문 5개 각 최대 30(20자 이상 15, 80자 이상 30 · 다음 달 목표는 10자/40자) + 만족도 별점 10 + 다음 달 7일까지 처음 제출하면 기한 보너스 40 = 최대 250XP. XP는 처음 제출한 날에 들어가고, 이후 고쳐 쓰면 점수도 다시 계산됩니다.</p>
       </div>
     </section>
 
@@ -2928,6 +2928,9 @@ button.job-opt:not(:disabled):hover { border-color:color-mix(in srgb, var(--jc) 
 
   /* ---------- monthly retro ---------- */
   function nextMonth(m) { var d = new Date(+m.slice(0, 4), +m.slice(5, 7), 1); return d.getFullYear() + '-' + pad(d.getMonth() + 1); }
+  // 회고록은 그 달 말일 당일부터 작성 가능 (말일에 쓰면 XP도 말일=그 달 시즌에 반영)
+  function retroOpenDay(m) { return addDays(nextMonth(m) + '-01', -1); }
+  function retroOpen(m) { return todayStr() >= retroOpenDay(m); }
   function retroScore(m, r) {
     r = r || {}; var a = r.answers || {}, per = {}, q = 0, any = false;
     RETRO_QS.forEach(function (x) { var n = String(a[x.k] || '').trim().length; if (n) any = true; per[x.k] = n >= (x.hi || 80) ? 30 : n >= (x.lo || 20) ? 15 : 0; q += per[x.k]; });
@@ -2941,7 +2944,7 @@ button.job-opt:not(:disabled):hover { border-color:color-mix(in srgb, var(--jc) 
   function gradeColor(g) { return g === 'S' ? 'var(--lime)' : g === 'A' ? 'var(--cyan)' : g === 'B' ? 'var(--amber)' : 'var(--muted)'; }
   function pendingRetro() {
     var cur = todayStr().slice(0, 7), m = SEASON_START.slice(0, 7), out = null;
-    while (m < cur) { if (!(state.retros[m] && state.retros[m].firstSaved)) out = m; m = nextMonth(m); }
+    while (m <= cur) { if (retroOpen(m) && !(state.retros[m] && state.retros[m].firstSaved)) out = m; m = nextMonth(m); }
     return out;
   }
   function renderRetroNudge() {
@@ -2951,15 +2954,15 @@ button.job-opt:not(:disabled):hover { border-color:color-mix(in srgb, var(--jc) 
   }
   function renderRetro(all) {
     var cur = todayStr().slice(0, 7), months = seasonMonths(all).reverse();
-    if (!state.retroMonth) state.retroMonth = pendingRetro() || months.filter(function (m) { return m < cur; })[0] || '';
+    if (!state.retroMonth) state.retroMonth = pendingRetro() || months.filter(retroOpen)[0] || '';
     var open = !!state.retroOpen;
     $('retroBlock').classList.toggle('open', open);
     $('btnRetroToggle').textContent = open ? '접기' : '펼치기';
     if (!open) months = months.slice(0, 3);
     $('retroMonths').innerHTML = months.map(function (m) {
-      var r = state.retros[m], done = r && r.firstSaved, locked = m >= cur, sc = retroScore(m, r);
-      var st = locked ? nextMonth(m).slice(5, 7).replace(/^0/, '') + '월 1일부터 작성 가능 · D-' + Math.round((parse(nextMonth(m) + '-01') - parse(todayStr())) / 864e5) :
-        done ? '작성 완료 · ' + md(r.firstSaved) + ' 제출 · +' + sc.total + 'XP' : '작성 가능 · 최대 +' + (todayStr() <= sc.deadline ? 250 : 210) + 'XP';
+      var r = state.retros[m], done = r && r.firstSaved, locked = !retroOpen(m), sc = retroScore(m, r), od = retroOpenDay(m);
+      var st = locked ? (+od.slice(5, 7)) + '월 ' + (+od.slice(8, 10)) + '일(말일)부터 작성 가능 · D-' + Math.round((parse(od) - parse(todayStr())) / 864e5) :
+        done ? '작성 완료 · ' + md(r.firstSaved) + ' 제출 · +' + sc.total + 'XP' : (m === cur ? '오늘(말일)부터 작성 가능 · ' : '작성 가능 · ') + '최대 +' + (todayStr() <= sc.deadline ? 250 : 210) + 'XP';
       return '<button type="button" class="rm' + (locked ? ' locked' : done ? '' : ' open') + '" data-rmonth="' + m + '"' + (m === state.retroMonth ? ' aria-current="true"' : '') + (locked ? ' disabled' : '') + '>' +
         '<span class="m">' + m.replace('-', '.') + '</span><span class="st">' + seasonLabel(m) + ' · ' + st + '</span>' +
         (done ? '<span class="sc" style="color:' + gradeColor(sc.grade) + '">' + sc.grade + '</span>' : locked ? '<span class="sc" style="font-size:18px">🔒</span>' : '<span class="sc" style="font-size:18px">📝</span>') + '</button>';
@@ -2972,7 +2975,7 @@ button.job-opt:not(:disabled):hover { border-color:color-mix(in srgb, var(--jc) 
   function renderRetroEditor(all) {
     var m = state.retroMonth, el = $('retroEditor');
     if (retroDraftMonth === m && document.activeElement && el.contains(document.activeElement) && document.activeElement.tagName === 'TEXTAREA') return; // 입력 중에는 다시 그리지 않음
-    if (!m || m >= todayStr().slice(0, 7)) { el.innerHTML = '<div class="empty" style="margin-top:16px">' + (m ? '' : '아직 지난 달이 없습니다. ') + '이번 달 시즌이 끝나면 여기서 회고록을 쓸 수 있어요.</div>'; return; }
+    if (!m || !retroOpen(m)) { el.innerHTML = '<div class="empty" style="margin-top:16px">' + (m ? '' : '아직 지난 달이 없습니다. ') + '이번 달 말일이 되면 여기서 회고록을 쓸 수 있어요.</div>'; return; }
     if (retroDraftMonth !== m) { retroDraft = JSON.parse(JSON.stringify(state.retros[m] || { answers: {}, rating: 0 })); retroDraft.answers = retroDraft.answers || {}; retroDraftMonth = m; }
     var s = seasonSummary(all, m), saved = state.retros[m] && state.retros[m].firstSaved;
     el.innerHTML = '<div class="retro-ed">' +
@@ -2985,7 +2988,7 @@ button.job-opt:not(:disabled):hover { border-color:color-mix(in srgb, var(--jc) 
       RETRO_QS.map(function (q) {
         return '<div class="retro-q"><div class="qh"><label for="rq-' + q.k + '">' + q.t + '</label><small id="rqs-' + q.k + '"></small></div>' +
           '<textarea id="rq-' + q.k + '" data-rq="' + q.k + '" maxlength="2000" placeholder="' + esc(q.ph) + '">' + esc(retroDraft.answers[q.k] || '') + '</textarea>' +
-          (q.k === 'next' ? '<label class="chip" style="justify-self:start;cursor:pointer"><input type="checkbox" id="rqGoal" checked> 프로필의 이번 달 목표로도 저장</label>' : '') + '</div>';
+          (q.k === 'next' ? '<label class="chip" style="justify-self:start;cursor:pointer"><input type="checkbox" id="rqGoal" checked> 프로필 목표로도 저장</label>' : '') + '</div>';
       }).join('') +
       '<div class="retro-q"><div class="qh"><span>⭐ 이번 달 만족도</span><small id="rqs-star"></small></div><div class="stars" id="rqStars">' +
         [1, 2, 3, 4, 5].map(function (i) { return '<button type="button" data-star="' + i + '" aria-label="' + i + '점">★</button>'; }).join('') + '</div></div>' +
