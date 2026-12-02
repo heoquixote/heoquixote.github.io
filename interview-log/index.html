@@ -168,6 +168,25 @@ input:focus, select:focus, textarea:focus { border-color: var(--accent); outline
 .team-chip { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; background: var(--surface); cursor: pointer; font-size: 14px; display: inline-flex; gap: 8px; align-items: baseline; }
 .team-chip small { color: var(--muted); font-size: 12px; }
 .team-chip:hover, .team-chip[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+.team-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.team-head .label { font-size: 13px; font-weight: 600; }
+.link-btn { background: none; border: 0; padding: 6px 2px; color: var(--accent); font-size: 13px; font-weight: 600; cursor: pointer; }
+.link-btn:hover { text-decoration: underline; }
+.link-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.team-editor { border: 1px solid var(--line); border-radius: var(--radius); background: var(--log-bg); padding: 16px; display: grid; gap: 12px; }
+.team-editor-head { display: grid; gap: 2px; }
+.team-editor-head b { font-size: 14px; font-weight: 600; }
+.team-rows { display: grid; gap: 10px; }
+.team-row { display: grid; grid-template-columns: 110px minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+.team-row .count { font-family: var(--font-mono); font-size: 12px; color: var(--muted); white-space: nowrap; min-width: 36px; text-align: right; }
+.icon-btn { background: transparent; border: 1px solid var(--line); border-radius: 8px; min-width: 42px; min-height: 42px; color: var(--muted); cursor: pointer; font-size: 13px; padding: 0 10px; }
+.icon-btn:hover { border-color: var(--risk); color: var(--risk); background: var(--risk-soft); }
+.team-row-end { display: flex; gap: 8px; align-items: center; }
+.btn-sm { min-height: 38px; padding: 8px 14px; font-size: 13.5px; justify-self: start; }
+@media (max-width: 560px) {
+  .team-row { grid-template-columns: minmax(0, 1fr) auto; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+  .team-row .t-members { grid-column: 1 / -1; grid-row: 2; }
+}
 
 /* Progress */
 .progress { display: grid; gap: 14px; }
@@ -369,10 +388,26 @@ input:focus, select:focus, textarea:focus { border-color: var(--accent); outline
           <p>조순회 녹음이나 자막을 올리면 수강생별 학습 상태를 운영 기준 4개 항목으로 정리합니다.</p>
         </div>
 
-        <div class="field" id="teamPresetField" hidden>
-          <span class="label">저장된 조</span>
+        <div class="field" id="teamPresetField">
+          <div class="team-head">
+            <span class="label">저장된 조</span>
+            <button type="button" class="link-btn" id="teamEditBtn" aria-expanded="false" aria-controls="teamEditor">조 편집</button>
+          </div>
           <div class="seg" id="teamPresets"></div>
-          <span class="hint">누르면 조 이름과 조원 명단이 채워집니다.</span>
+          <span class="hint" id="teamPresetHint">누르면 조 이름과 조원 명단이 채워집니다.</span>
+          <div class="team-editor" id="teamEditor" hidden>
+            <div class="team-editor-head">
+              <b>조 구성 편집</b>
+              <span class="hint">조원 이름은 쉼표나 띄어쓰기로 구분합니다. 저장해도 기존 면담·조순회 기록은 바뀌지 않습니다.</span>
+            </div>
+            <div class="team-rows" id="teamRows"></div>
+            <button type="button" class="btn btn-ghost btn-sm" id="teamAddBtn">+ 조 추가</button>
+            <div class="error-msg" id="teamError" hidden></div>
+            <div class="actions">
+              <button class="btn" type="button" id="teamSaveBtn">조 구성 저장</button>
+              <button class="btn btn-ghost" type="button" id="teamCancelBtn">취소</button>
+            </div>
+          </div>
         </div>
 
         <div class="grid-2">
@@ -631,7 +666,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--accent); outline
   function logout(msg) {
     state.token = null; store('dl_token', null); store('dl_name', null);
     stopTimers();
-    hist.items = null; hist.stale = true;
+    hist.items = null; hist.stale = true; closeTeamEditor();
     show($('viewApp'), false); show($('viewHistory'), false); show($('tabs'), false);
     show($('userBox'), false); show($('viewLogin'), true);
     if (msg) { $('loginError').textContent = msg; show($('loginError'), true); }
@@ -944,8 +979,98 @@ input:focus, select:focus, textarea:focus { border-color: var(--accent); outline
       b.addEventListener('click', function () { applyTeam(t); });
       box.appendChild(b);
     });
-    show($('teamPresetField'), (hist.teams || []).length > 0);
+    var has = (hist.teams || []).length > 0;
+    show(box, has);
+    $('teamPresetHint').textContent = has ? '누르면 조 이름과 조원 명단이 채워집니다.' : '저장된 조가 없습니다. 조 편집에서 조와 조원을 추가해 주세요.';
   }
+
+  /* ---------- 조 편집 ---------- */
+  var teamDraft = null;
+  function openTeamEditor() {
+    teamDraft = (hist.teams || []).map(function (t) { return { team: t.team, members: parseMembers(t.members).join(', '), orig: t.team }; });
+    if (!teamDraft.length) teamDraft.push({ team: '', members: '', orig: '' });
+    show($('teamError'), false);
+    renderTeamRows();
+    show($('teamEditor'), true);
+    $('teamEditBtn').setAttribute('aria-expanded', 'true');
+    $('teamEditBtn').textContent = '편집 닫기';
+  }
+  function closeTeamEditor() {
+    teamDraft = null;
+    show($('teamEditor'), false);
+    $('teamEditBtn').setAttribute('aria-expanded', 'false');
+    $('teamEditBtn').textContent = '조 편집';
+  }
+  function renderTeamRows() {
+    var box = $('teamRows'); box.innerHTML = '';
+    teamDraft.forEach(function (t, i) {
+      var row = el('div', 'team-row');
+      var name = el('input', 't-name'); name.type = 'text'; name.value = t.team; name.placeholder = '예: 1조'; name.maxLength = 20;
+      name.setAttribute('aria-label', (i + 1) + '번째 조 이름');
+      name.addEventListener('input', function () { t.team = this.value; });
+      var members = el('input', 't-members'); members.type = 'text'; members.value = t.members; members.placeholder = '조원 이름. 예: 김민지, 박서준';
+      members.setAttribute('aria-label', (i + 1) + '번째 조 조원 명단');
+      var end = el('div', 'team-row-end');
+      var count = el('span', 'count');
+      function updateCount() { var n = parseMembers(members.value).length; count.textContent = n ? n + '명' : ''; }
+      members.addEventListener('input', function () { t.members = this.value; updateCount(); });
+      updateCount();
+      var del = el('button', 'icon-btn', '삭제'); del.type = 'button';
+      del.setAttribute('aria-label', (t.team || (i + 1) + '번째 조') + ' 삭제');
+      del.addEventListener('click', function () { teamDraft.splice(i, 1); renderTeamRows(); });
+      end.appendChild(count); end.appendChild(del);
+      row.appendChild(name); row.appendChild(members); row.appendChild(end);
+      box.appendChild(row);
+    });
+    if (!teamDraft.length) box.appendChild(el('p', 'hint', '조가 없습니다. 저장하면 저장된 조 목록이 비워집니다.'));
+  }
+  function validateTeams(list) {
+    var seen = {};
+    for (var i = 0; i < list.length; i++) {
+      var t = list[i];
+      if (!t.team) return (i + 1) + '번째 조 이름을 입력해 주세요.';
+      if (t.team.length > 20) return '조 이름은 20자까지 입력할 수 있습니다.';
+      var key = t.team.replace(/\s+/g, '');
+      if (seen[key]) return '같은 이름의 조가 두 번 있습니다: ' + t.team;
+      seen[key] = true;
+      var n = parseMembers(t.members).length;
+      if (!n) return t.team + ' 조원을 한 명 이상 입력해 주세요.';
+      if (n > 30) return t.team + ' 조원은 30명까지 입력할 수 있습니다.';
+    }
+    return '';
+  }
+  // 편집 칸에서 Enter를 눌러도 조순회 폼이 제출되지 않게 막는다.
+  $('teamEditor').addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.tagName === 'INPUT') e.preventDefault(); });
+  $('teamEditBtn').addEventListener('click', function () { if (teamDraft) closeTeamEditor(); else openTeamEditor(); });
+  $('teamCancelBtn').addEventListener('click', closeTeamEditor);
+  $('teamAddBtn').addEventListener('click', function () {
+    teamDraft.push({ team: '', members: '', orig: '' });
+    renderTeamRows();
+    var names = $('teamRows').querySelectorAll('.t-name');
+    if (names.length) names[names.length - 1].focus();
+  });
+  $('teamSaveBtn').addEventListener('click', function () {
+    var list = teamDraft.map(function (t) {
+      return { team: t.team.replace(/\s+/g, ' ').trim(), members: parseMembers(t.members).join(', '), orig: t.orig || '' };
+    }).filter(function (t) { return t.team || t.members; });
+    var err = validateTeams(list);
+    if (err) { $('teamError').textContent = err; show($('teamError'), true); return; }
+    show($('teamError'), false);
+    var btn = $('teamSaveBtn'); btn.disabled = true; btn.textContent = '저장 중';
+    post('teams', { token: state.token, teams: JSON.stringify(list) }).then(function (d) {
+      if (d._status === 401) { logout('로그인이 만료되었습니다. 다시 로그인해 주세요.'); return; }
+      if (!d.ok) { $('teamError').textContent = d.error || '조 구성을 저장하지 못했습니다.'; show($('teamError'), true); return; }
+      hist.teams = d.teams || [];
+      closeTeamEditor();
+      var cur = findTeam($('rTeam').value);
+      if (cur) { $('rMembers').value = parseMembers(cur.members).join(', '); renderMembersPreview(); }
+      renderTeams();
+      toast('조 구성을 저장했습니다');
+    }).catch(function () {
+      $('teamError').textContent = '서버에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.';
+      show($('teamError'), true);
+    }).finally(function () { btn.disabled = false; btn.textContent = '조 구성 저장'; });
+  });
   function findTeam(name) {
     var n = name.replace(/\s+/g, '');
     return (hist.teams || []).filter(function (t) { return t.team.replace(/\s+/g, '') === n; })[0];
