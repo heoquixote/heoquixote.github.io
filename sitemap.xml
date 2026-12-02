@@ -2,18 +2,38 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://www.data-learners.com/</loc>
-    <lastmod>2026-10-26</lastmod>
+    <lastmod>2026-12-02</lastmod>
+  </url>
+  <url>
+    <loc>https://www.data-learners.com/courses/</loc>
+    <lastmod>2026-12-02</lastmod>
+  </url>
+  <url>
+    <loc>https://www.data-learners.com/courses/tableau/</loc>
+    <lastmod>2026-12-02</lastmod>
+  </url>
+  <url>
+    <loc>https://www.data-learners.com/courses/n8n/</loc>
+    <lastmod>2026-12-02</lastmod>
+  </url>
+  <url>
+    <loc>https://www.data-learners.com/courses/sql/</loc>
+    <lastmod>2026-12-02</lastmod>
+  </url>
+  <url>
+    <loc>https://www.data-learners.com/courses/python/</loc>
+    <lastmod>2026-12-02</lastmod>
+  </url>
+  <url>
+    <loc>https://www.data-learners.com/courses/statistics/</loc>
+    <lastmod>2026-12-02</lastmod>
+  </url>
+  <url>
+    <loc>https://www.data-learners.com/courses/machine-learning/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://www.data-learners.com/privacy/</loc>
     <lastmod>2026-10-27</lastmod>
-  </url>
-  <url>
-    <loc>https://www.data-learners.com/dashboard/</loc>
-    <lastmod>2026-11-20</lastmod>
-  </url>
-  <url>
-    <loc>https://www.data-learners.com/kti/</loc>
-    <lastmod>2026-10-31</lastmod>
   </url>
 </urlset>

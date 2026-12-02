@@ -28,6 +28,11 @@ export const PAGES = [
     // 수치 타일이 기본값(—)에 머물러 있으면 데이터 로딩 실패
     textNot: [['#t-kti', '—']],
   },
+  { path: '/courses/', name: '교육 과정', monitor: true, expect: [['main h1', 1], ['.grid a', 6]] },
+  ...['tableau', 'n8n', 'sql', 'python', 'statistics', 'machine-learning'].map((slug) => ({
+    path: `/courses/${slug}/`, name: `과정 상세 (${slug})`, monitor: true,
+    expect: [['main h1', 1], ['.grid a', 5], ['main details', 3]],
+  })),
   { path: '/privacy/', name: '개인정보처리방침', monitor: true, expect: [['main h1', 1]] },
   { path: '/quest/', name: 'Learners Quest', consoleErrors: false, expect: [['body', 1]] },
   { path: '/interview-log/', name: '면담 로그', consoleErrors: false, expect: [['body', 1]] },
