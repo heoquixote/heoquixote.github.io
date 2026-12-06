@@ -308,6 +308,12 @@ input:focus,select:focus,textarea:focus { outline:none; border-color:var(--lime)
 .chips label { position:relative; }
 .chips label input { position:absolute; opacity:0; pointer-events:none; }
 .chips label:has(input:checked) { background:var(--lime); border-color:var(--lime); color:var(--lime-ink); }
+.rep-seg { margin-bottom:10px; }
+.mday-grid { display:grid; grid-template-columns:repeat(7, 1fr); gap:6px; }
+.mday-grid label { min-height:36px; padding:0; justify-content:center; border-radius:10px; font-family:var(--font-en); font-variant-numeric:tabular-nums; }
+.mday-grid label.last { grid-column:span 4; font-family:inherit; }
+.month-mini { display:inline-flex; align-items:center; margin-right:6px; padding:0 6px; height:18px; border-radius:4px; background:var(--lime-soft); color:var(--lime); font-size:11px; font-weight:700; }
+.month-tag { color:var(--lime); font-weight:700; }
 .recent { display:flex; gap:8px; overflow-x:auto; padding-bottom:2px; scrollbar-width:none; }
 .recent::-webkit-scrollbar { display:none; }
 .recent button { flex:0 0 auto; min-height:32px; padding:0 10px; border:1px dashed var(--line-strong); border-radius:8px; background:none; color:var(--text-2); font-size:12px; }
@@ -696,6 +702,7 @@ button.job-opt:not(:disabled):hover { border-color:color-mix(in srgb, var(--jc) 
   body[data-tab="stats"] .fab, body[data-tab="logs"] .fab { display:none; }
 }
 .routine-row .days-mini { display:flex; margin:4px 0; }
+.routine-row .month-mini { display:flex; width:max-content; margin:4px 0; }
 .loading { padding:60px 0; text-align:center; color:var(--muted); }
 .foot-note { color:var(--subtle); font-size:12px; margin-top:18px; }
 /* 친구 · 랭킹 */
@@ -1118,7 +1125,7 @@ button.job-opt:not(:disabled):hover { border-color:color-mix(in srgb, var(--jc) 
         <button class="btn btn-sm btn-primary" id="btnNewRoutine">+ 루틴 추가</button>
       </div>
       <div id="routineList"></div>
-      <p class="foot-note">요일과 기간(시작·종료일)에 맞는 날에만 오늘의 퀘스트로 나타납니다. 끄거나 종료일을 지정해도 지난 기록과 통계는 그대로 남습니다.</p>
+      <p class="foot-note">요일(또는 매월 날짜)과 기간(시작·종료일)에 맞는 날에만 오늘의 퀘스트로 나타납니다. 끄거나 종료일을 지정해도 지난 기록과 통계는 그대로 남습니다.</p>
     </section>
   </div>
 </main>
@@ -1207,8 +1214,11 @@ button.job-opt:not(:disabled):hover { border-color:color-mix(in srgb, var(--jc) 
       <div class="chips" id="rfCats"></div>
     </div>
     <div class="field">
-      <span class="label">요일</span>
+      <span class="label">반복</span>
+      <div class="chips rep-seg" id="rfRepeat"><button type="button" data-rep="weekly">매주 요일</button><button type="button" data-rep="monthly">매월 날짜</button></div>
       <div class="chips" id="rfDays"></div>
+      <div class="chips mday-grid" id="rfMdays" hidden></div>
+      <p class="hint" id="rfMdayHint" hidden>29·30·31일을 고르면 그 날짜가 없는 달에는 말일에 나와요. 고른 날에만 오늘의 퀘스트·달성률·21시 알림에 들어갑니다.</p>
     </div>
     <div class="row2">
       <div class="field"><label for="rfStart">시작 시각</label><input type="time" id="rfStart"></div>
@@ -1554,26 +1564,35 @@ button.job-opt:not(:disabled):hover { border-color:color-mix(in srgb, var(--jc) 
   function titleFor(L) { var t = TITLES[0]; TITLES.forEach(function (x) { if (L >= x[0]) t = x; }); return t; }
 
   function routineById(id) { for (var i = 0; i < state.routines.length; i++) if (state.routines[i].id === id) return state.routines[i]; return null; }
+  // 월별 루틴: r.repeat === 'monthly', r.mdays = [1~31, 0=말일]. 그 달에 없는 날짜(29~31일)는 말일에 나온다. r.days는 []로 둬서 이전 버전 앱·서버 집계에는 나타나지 않게 한다.
+  function lastDom(date) { return new Date(+date.slice(0, 4), +date.slice(5, 7), 0).getDate(); }
+  function routineOn(r, date) {
+    if (r.repeat === 'monthly') {
+      var dd = +date.slice(8, 10), last = lastDom(date);
+      return (r.mdays || []).some(function (m) { m = +m; return m === 0 || m >= last ? dd === last : dd === m; });
+    }
+    return (r.days || []).indexOf(dow(date)) >= 0;
+  }
+  function mdayLabel(m) { return +m === 0 ? '말일' : m + '일'; }
+  function repeatLabel(r) { return r.repeat === 'monthly' ? '매월 ' + (r.mdays || []).slice().sort(function (a, b) { return (+a || 99) - (+b || 99); }).map(mdayLabel).join('·') : ''; }
   function scheduledOn(date) {
-    var d = dow(date);
     return state.routines.filter(function (r) {
       if (!r.active) return false;
       var from = r.from || SEASON_START;
       if (date < from) return false;
       if (r.until && date > r.until) return false;
-      return r.days.indexOf(d) >= 0;
+      return routineOn(r, date);
     });
   }
   // 과거 통계용: 비활성 루틴도 기간 안이면 집계 (비활성은 오늘 이후 숨김 의미)
   function scheduledForStats(date) {
-    var d = dow(date);
     return state.routines.filter(function (r) {
       var from = r.from || SEASON_START;
       if (date < from) return false;
       if (r.until && date > r.until) return false;
       if (!r.active && !r.inactiveSince) return false;
       if (!r.active && r.inactiveSince && date >= r.inactiveSince) return false;
-      return r.days.indexOf(d) >= 0;
+      return routineOn(r, date);
     });
   }
 
@@ -2176,7 +2195,7 @@ button.job-opt:not(:disabled):hover { border-color:color-mix(in srgb, var(--jc) 
       var time = r.start ? r.start + (r.end ? '–' + r.end : '') : '언제든';
       return '<div class="' + cls + '" style="--c:' + c.color + '" data-rid="' + esc(r.id) + '" role="button" tabindex="0" aria-pressed="' + (l && l.kind === 'routine') + '">' +
         '<div class="ico">' + esc(r.emoji || c.emoji) + '</div>' +
-        '<div class="body"><div class="t">' + esc(r.title) + (l && l.mini ? ' <small class="mini-tag">미니</small>' : '') + '</div><div class="s"><span>' + esc(time) + '</span><span>' + c.en + ' ' + c.name + '</span>' + (su ? '<span class="xp">🧷 보호권 · XP 없음</span>' : '<span class="xp">+' + (l && l.kind === 'routine' ? l.xp : r.xp) + ' XP</span>') + streakTag(all, r.id, date) + '</div>' +
+        '<div class="body"><div class="t">' + esc(r.title) + (l && l.mini ? ' <small class="mini-tag">미니</small>' : '') + '</div><div class="s">' + (r.repeat === 'monthly' ? '<span class="month-tag">📅 ' + esc(repeatLabel(r)) + '</span>' : '') + '<span>' + esc(time) + '</span><span>' + c.en + ' ' + c.name + '</span>' + (su ? '<span class="xp">🧷 보호권 · XP 없음</span>' : '<span class="xp">+' + (l && l.kind === 'routine' ? l.xp : r.xp) + ' XP</span>') + streakTag(all, r.id, date) + '</div>' +
         (inCb && !l ? '<button class="mini-btn" data-mini="' + esc(r.id) + '" type="button" title="미니 버전으로 완료">⚡ 미니 +' + Math.max(1, Math.round((+r.xp || 0) * MINI_RATE)) + ' · ' + esc(r.mini || '가볍게 맛보기') + '</button>' : '') + '</div>' +
         '<div class="q-acts">' + cardShield(all, r.id, l, date) + '<button class="more" data-skip="' + esc(r.id) + '" type="button">' + (l && l.kind === 'skip' ? '건너뛰기 취소' : (l ? '' : '건너뛰기')) + '</button></div>' +
         '<span class="check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span></div>';
@@ -2651,7 +2670,7 @@ button.job-opt:not(:disabled):hover { border-color:color-mix(in srgb, var(--jc) 
   function renderRoutines() {
     $('routineList').innerHTML = state.routines.map(function (r) {
       var c = CATS[r.category] || CATS.life;
-      var dm = '<span class="days-mini">' + [1,2,3,4,5,6,0].map(function (i) { return '<i class="' + (r.days.indexOf(i) >= 0 ? 'on' : '') + '">' + DOW[i] + '</i>'; }).join('') + '</span>';
+      var dm = r.repeat === 'monthly' ? '<span class="month-mini">📅 ' + esc(repeatLabel(r)) + '</span>' : '<span class="days-mini">' + [1,2,3,4,5,6,0].map(function (i) { return '<i class="' + ((r.days || []).indexOf(i) >= 0 ? 'on' : '') + '">' + DOW[i] + '</i>'; }).join('') + '</span>';
       var period = (r.from || SEASON_START) + (r.until ? ' ~ ' + r.until : ' ~');
       return '<div class="routine-row' + (r.active ? '' : ' off') + '"><div class="ico">' + esc(r.emoji) + '</div><div><div class="t">' + esc(r.title) + ' <span class="tag" style="color:' + c.color + '">' + c.en + '</span></div>' +
         '<div class="s">' + dm + (r.start ? r.start + '–' + (r.end || '') + ' · ' : '') + r.xp + 'XP · ' + period + (r.active ? '' : ' · 꺼짐') + '</div></div>' +
@@ -2833,11 +2852,22 @@ button.job-opt:not(:disabled):hover { border-color:color-mix(in srgb, var(--jc) 
     $('rfTitle').value = r.title; $('rfEmoji').value = r.emoji; $('rfStart').value = r.start || ''; $('rfEnd').value = r.end || '';
     $('rfFrom').value = r.from || SEASON_START; $('rfUntil').value = r.until || ''; $('rfXp').value = r.xp; $('rfMin').value = r.minutes || 0; $('rfActive').checked = r.active !== false; $('rfMini').value = r.mini || '';
     rfCat = r.category; catChips($('rfCats'), rfCat, function (k) { rfCat = k; });
-    $('rfDays').innerHTML = [1,2,3,4,5,6,0].map(function (i) { return '<label><input type="checkbox" value="' + i + '"' + (r.days.indexOf(i) >= 0 ? ' checked' : '') + '><span>' + DOW[i] + '</span></label>'; }).join('');
+    var wd = r.repeat === 'monthly' ? [1,2,3,4,5] : (r.days || []), mds = (r.mdays || []).map(Number);
+    $('rfDays').innerHTML = [1,2,3,4,5,6,0].map(function (i) { return '<label><input type="checkbox" value="' + i + '"' + (wd.indexOf(i) >= 0 ? ' checked' : '') + '><span>' + DOW[i] + '</span></label>'; }).join('');
+    var dl = []; for (var k = 1; k <= 31; k++) dl.push(k); dl.push(0);
+    $('rfMdays').innerHTML = dl.map(function (k) { return '<label' + (k === 0 ? ' class="last"' : '') + '><input type="checkbox" value="' + k + '"' + (mds.indexOf(k) >= 0 ? ' checked' : '') + '><span>' + (k === 0 ? '말일' : k) + '</span></label>'; }).join('');
+    setRepeat(r.repeat === 'monthly' ? 'monthly' : 'weekly');
     $('rfDelete').hidden = !id; $('rfError').hidden = true;
     $('rfQuickWrap').hidden = !id; if (id) $('rfQuick').value = quickUrl(id);
     openSheet($('routineSheet'));
   }
+  var rfRep = 'weekly';
+  function setRepeat(v) {
+    rfRep = v;
+    Array.prototype.forEach.call($('rfRepeat').querySelectorAll('button'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-rep') === v); });
+    $('rfDays').hidden = v !== 'weekly'; $('rfMdays').hidden = $('rfMdayHint').hidden = v !== 'monthly';
+  }
+  $('rfRepeat').addEventListener('click', function (e) { var b = e.target.closest('[data-rep]'); if (b) setRepeat(b.getAttribute('data-rep')); });
   function saveRoutines(msg) {
     saveCache(); renderAll();
     return api('config_save', { key: 'routines', value: state.routines }).then(function () { if (msg) toast(msg); }, function (e) { toast(e.message || '루틴 저장 실패', true); });
@@ -2853,8 +2883,11 @@ button.job-opt:not(:disabled):hover { border-color:color-mix(in srgb, var(--jc) 
     var title = $('rfTitle').value.trim();
     var days = Array.prototype.map.call($('rfDays').querySelectorAll('input:checked'), function (i) { return +i.value; });
     if (!title) { $('rfError').textContent = '루틴 이름을 입력해 주세요.'; $('rfError').hidden = false; return; }
-    if (!days.length) { $('rfError').textContent = '요일을 하나 이상 선택해 주세요.'; $('rfError').hidden = false; return; }
-    var data = { title: title, emoji: $('rfEmoji').value.trim() || '⭐', category: rfCat, days: days.sort(), start: $('rfStart').value, end: $('rfEnd').value, from: $('rfFrom').value || SEASON_START, until: $('rfUntil').value, xp: Math.max(0, Math.min(1000, +$('rfXp').value || 0)), minutes: Math.max(0, Math.min(1440, +$('rfMin').value || 0)), active: $('rfActive').checked, mini: $('rfMini').value.trim().slice(0, 30) };
+    var mdays = Array.prototype.map.call($('rfMdays').querySelectorAll('input:checked'), function (i) { return +i.value; }).sort(function (a, b) { return (a || 99) - (b || 99); });
+    var monthly = rfRep === 'monthly';
+    if (!monthly && !days.length) { $('rfError').textContent = '요일을 하나 이상 선택해 주세요.'; $('rfError').hidden = false; return; }
+    if (monthly && !mdays.length) { $('rfError').textContent = '날짜를 하나 이상 선택해 주세요.'; $('rfError').hidden = false; return; }
+    var data = { title: title, emoji: $('rfEmoji').value.trim() || '⭐', category: rfCat, days: monthly ? [] : days.sort(), repeat: monthly ? 'monthly' : 'weekly', mdays: monthly ? mdays : [], start: $('rfStart').value, end: $('rfEnd').value, from: $('rfFrom').value || SEASON_START, until: $('rfUntil').value, xp: Math.max(0, Math.min(1000, +$('rfXp').value || 0)), minutes: Math.max(0, Math.min(1440, +$('rfMin').value || 0)), active: $('rfActive').checked, mini: $('rfMini').value.trim().slice(0, 30) };
     if (editingId) {
       var r = routineById(editingId);
       if (r.active && !data.active) data.inactiveSince = todayStr();
