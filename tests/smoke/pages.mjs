@@ -22,12 +22,6 @@ export const PAGES = [
     ],
   },
   { path: '/dashboard/', name: '웹 대시보드', monitor: true, expect: [['.stage iframe', 1]] },
-  {
-    path: '/kti/', name: '한반도 긴장도 지수', monitor: true,
-    expect: [['#c-trend svg', 1], ['#c-domains svg', 1], ['#ev-body tr', 1]],
-    // 수치 타일이 기본값(—)에 머물러 있으면 데이터 로딩 실패
-    textNot: [['#t-kti', '—']],
-  },
   { path: '/courses/', name: '교육 과정', monitor: true, expect: [['main h1', 1], ['.grid a', 6]] },
   ...['tableau', 'n8n', 'sql', 'python', 'statistics', 'machine-learning'].map((slug) => ({
     path: `/courses/${slug}/`, name: `과정 상세 (${slug})`, monitor: true,

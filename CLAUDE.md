@@ -19,7 +19,7 @@
 | `interview-log/` | 튜터용 면담 로그 앱 | 튜터 전용 | n8n `Data Learners 면담 로그 앱` |
 | `quest/` | Learners Quest 자기육성 루틴 (PWA, `sw.js`, `manifest.webmanifest`) | 소유자·친구 | n8n `[Data Learners] 자기육성 퀘스트 API` (`dl/quest`) 등, 데이터는 Supabase Postgres (`supabase/`) |
 | `supabase/` | Learners Quest DB 마이그레이션 SQL (Supabase SQL Editor에서 순서대로 실행) | 저장소만 | 없음 |
-| `kti/` | 한반도 긴장도 지수 대시보드 | 공개 | GitHub Actions 수집 |
+| `kti/` | 한반도 긴장도 지수 수집 코드·데이터 (페이지는 2026-12-11 내림) | 저장소만 (`kti/data/`는 URL로 접근 가능) | GitHub Actions 수집 |
 | `monitor.js`, `tests/smoke/` | 방문자 에러 수집기, Playwright 스모크 테스트 | 공개 / 저장소만 | n8n `[Data Learners] 사이트 에러 모니터` (`dl/site-error`) |
 | `privacy/` | 개인정보처리방침 | 공개 | 없음 |
 | `assets/` | 이미지, 로고, 도서 표지, 기업소개서 PDF | 공개 | 없음 |
@@ -30,6 +30,7 @@ n8n API 기본 주소: `https://hote.app.n8n.cloud/webhook/dl/` (각 앱 HTML �
 ## 영역별 주의사항
 
 ### kti/
+- 대시보드 페이지(`kti/index.html`)는 2026-12-11 사이트에서 내렸다. 메뉴·웹 대시보드 탭·스모크 테스트에서도 뺐다. 다시 올리려면 git 히스토리에서 `kti/index.html`을 복구하고 이 연결들을 되살린다.
 - `kti/data/kti.json`은 `.github/workflows/kti-collect.yml`이 매일 07:17 KST에 `kti/collector/collect.py`로 갱신해 커밋한다. 손으로 수정하지 않는다.
 - 사람이 편집하는 파일은 `kti/data/events.csv`, `kti/data/schedule.csv`뿐이다. 이 두 파일이나 `kti/collector/**`가 main에 반영되면 수집 워크플로우가 자동 실행된다.
 
