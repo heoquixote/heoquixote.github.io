@@ -10,15 +10,16 @@ SQL, Python, Tableau, 통계, AI 자동화를 실무 프로젝트로 배우는 �
 |---|---|---|
 | 위키독스 | https://data-learners.wikidocs.net/ | 외부 |
 | 러너즈빌드업 | https://www.data-learners.com/runners-buildup/ | `heoquixote/runners-buildup` 저장소의 Pages |
-| 웹 대시보드 | https://www.data-learners.com/dashboard/ | 이 저장소의 `dashboard/` (상단 탭으로 KDT 모니터링, 한반도 긴장도 지수를 iframe으로 전환. `#kdt`, `#kti`로 바로 열기) |
+| 웹 대시보드 | https://www.data-learners.com/dashboard/ | 이 저장소의 `dashboard/` (KDT 모니터링을 iframe으로 표시. `#kdt`로 바로 열기) |
 | KDT 모니터링 | https://www.data-learners.com/kdt-monitoring/ | `heoquixote/kdt-monitoring` 저장소의 Pages |
 | 교육 과정 | https://www.data-learners.com/courses/ | 이 저장소의 `courses/` (과정별 상세 페이지 6개: tableau, n8n, sql, python, statistics, machine-learning. 메인 과정 카드 제목에서 연결) |
 | 기업소개서 | `/assets/data-learners-brochure.pdf` | 이 저장소 |
 | 면담 로그 | https://www.data-learners.com/interview-log/ | 이 저장소의 `interview-log/` (튜터 전용, API는 n8n 워크플로우 `Data Learners 면담 로그 앱`) |
 | Learners Quest (자기육성 루틴) | https://www.data-learners.com/quest/ | 이 저장소의 `quest/` (소유자 전용, 루틴 체크·XP/레벨·통계. API는 n8n 워크플로우 `[Data Learners] 자기육성 퀘스트 API` (`dl/quest`), 데이터는 n8n data table `quest_logs`(기록 1건=1행), `quest_config`(루틴 정의)) |
-| 한반도 긴장도 지수 | https://www.data-learners.com/kti/ | 이 저장소의 `kti/` (공개, 데이터는 `.github/workflows/kti-collect.yml`이 매일 07:17 KST에 `kti/collector/collect.py`로 수집해 `kti/data/kti.json`에 커밋. 북한 군사 이벤트는 `kti/data/events.csv`를 직접 편집) |
 
 하위 경로는 이 저장소가 계정의 사용자 사이트(`heoquixote.github.io`)이기 때문에 GitHub Pages가 같은 계정의 프로젝트 사이트를 커스텀 도메인 아래에 자동으로 서빙하는 방식입니다. 기업소개서를 바꿀 때는 같은 파일명으로 덮어쓰면 됩니다.
+
+한반도 긴장도 지수 페이지(`/kti/`)는 2026-12-11 사이트에서 내렸습니다. 페이지 파일은 git 히스토리에서 복구할 수 있고, 수집 코드(`kti/collector/`)와 데이터(`kti/data/`), 수집 워크플로우(`.github/workflows/kti-collect.yml`)는 그대로 남아 있습니다.
 
 ## 사이트 모니터링 (에러 탐지·알림·자동 수정)
 

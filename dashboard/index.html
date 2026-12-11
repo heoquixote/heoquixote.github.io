@@ -7,10 +7,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="robots" content="noindex, follow">
   <title>웹 대시보드 | 데이터 러너즈</title>
-  <meta name="description" content="데이터 러너즈가 운영하는 웹 대시보드 모음: KDT 모니터링, 한반도 긴장도 지수를 한 화면에서 전환해 볼 수 있습니다.">
+  <meta name="description" content="데이터 러너즈가 운영하는 웹 대시보드 모음: KDT 모니터링을 한 화면에서 볼 수 있습니다.">
   <link rel="canonical" href="https://www.data-learners.com/dashboard/">
   <meta property="og:title" content="웹 대시보드 | 데이터 러너즈">
-  <meta property="og:description" content="KDT 모니터링, 한반도 긴장도 지수를 한 화면에서 전환해 보는 대시보드 모음">
+  <meta property="og:description" content="KDT 모니터링을 한 화면에서 보는 대시보드 모음">
   <meta property="og:image" content="https://www.data-learners.com/og-image.png">
   <meta name="theme-color" content="#050607">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -74,7 +74,6 @@
       </div>
       <nav class="tabs" role="tablist" aria-label="대시보드 선택">
         <a class="tab" role="tab" id="tab-kdt" href="#kdt" data-key="kdt" aria-controls="panel-kdt"><span class="dot" aria-hidden="true"></span>KDT 모니터링</a>
-        <a class="tab" role="tab" id="tab-kti" href="#kti" data-key="kti" aria-controls="panel-kti"><span class="dot" aria-hidden="true"></span>한반도 긴장도 지수</a>
       </nav>
       <a class="open" id="openNew" href="/kdt-monitoring/" target="_blank" rel="noopener">새 창으로 열기 ↗</a>
     </div>
@@ -85,8 +84,7 @@
   <script>
     (function(){
       var BOARDS = {
-        kdt:{src:'/kdt-monitoring/',label:'KDT 모니터링'},
-        kti:{src:'/kti/',label:'한반도 긴장도 지수'}
+        kdt:{src:'/kdt-monitoring/',label:'KDT 모니터링'}
       };
       var stage = document.getElementById('stage');
       var loading = document.getElementById('loading');
