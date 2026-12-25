@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; upgrade-insecure-requests">
-  <script src="/monitor.js?v=2" data-expect="#courseGrid .course-card,#bookShelf .shelf-item,#reviewGrid .rv-card,#career .career-item,#faq details,#channels .channel-card"></script>
+  <script src="/monitor.js?v=2" data-expect="#courseGrid .course-card,#bookShelf .shelf-item,#reviewGrid .rv-card,#career .career-item,#faq details,#channels .channel-link"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#050607">
   <meta name="description" content="허진성 강사의 데이터러너즈(Data Learners)는 데이터 분석과 AI 활용 능력을 실제 업무 문제와 프로젝트 중심으로 가르칩니다. 개념 이해에서 구현·설명·결과물까지, 학습이 실무 역량으로 전환되는 과정을 설계합니다.">
@@ -721,16 +721,10 @@
     .inquiry-types li:before{content:"✓";color:var(--lime);font-weight:700}
 
     /* FAQ */
-    .channel-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
-    .channel-card{display:flex;align-items:center;gap:20px;padding:clamp(20px,2.6vw,32px);border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface);transition:border-color .2s,transform .2s var(--ease)}
-    .channel-card:hover{border-color:var(--lime);transform:translateY(-2px)}
-    .channel-card .social-icon{width:56px;height:56px;flex-basis:56px;font-size:19px}
-    .channel-body{min-width:0;flex:1}
-    .channel-body b{display:block;font:700 20px/1.3 var(--font-en)}
-    .channel-id{display:block;margin-top:2px;color:var(--lime);font:500 13px/1.5 var(--font-en);overflow-wrap:anywhere}
-    .channel-desc{display:block;margin-top:8px;color:var(--text-2);font-size:15px;line-height:1.6}
-    .channel-go{color:var(--muted);font:500 18px/1 var(--font-en);transition:color .2s}
-    .channel-card:hover .channel-go{color:var(--lime)}
+    .channels .shell{display:flex;justify-content:center;gap:12px;padding-bottom:32px}
+    .channel-link{display:flex;border-radius:var(--r-sm)}
+    .channel-link .social-icon{width:44px;height:44px;flex-basis:44px;transition:border-color .2s}
+    .channel-link:hover .social-icon{border-color:var(--lime)}
     .faq-layout{display:grid;grid-template-columns:.7fr 1.3fr;gap:clamp(32px,6vw,96px)}
     .faq-list{border-top:1px solid var(--line)}
     details{border-bottom:1px solid var(--line)}
@@ -932,12 +926,10 @@
       .section-head,.instructor-layout,.faq-layout,.inquiry-grid{grid-template-columns:1fr}
       .books-head .btn{justify-self:start}
       .instructor-visual{max-width:560px;width:100%}
-      .social-links,.channel-grid{grid-template-columns:1fr}
+      .social-links{grid-template-columns:1fr}
     }
     @media (max-width:480px){.ambassadors{grid-template-columns:1fr}.ambassador{min-height:0}}
     @media (max-width:640px){
-      .channel-card{gap:14px}
-      .channel-card .social-icon{width:44px;height:44px;flex-basis:44px;font-size:16px}
       .logo-mark{width:36px;height:36px;flex-basis:36px}
       .logo small{display:none}
       .hero h1{font-size:clamp(42px,13vw,60px)}
@@ -1391,19 +1383,10 @@
       </div>
     </section>
 
-    <section class="section" id="channels" aria-labelledby="channels-title">
+    <section class="channels" id="channels" aria-label="데이터러너즈 공식 채널">
       <div class="shell">
-        <header class="section-head reveal">
-          <div>
-            <p class="eyebrow">10 · Channels</p>
-            <h2 class="h2" id="channels-title">데이터러너즈<br>공식 채널</h2>
-          </div>
-          <p class="lead">교육 소식과 데이터 콘텐츠를 인스타그램과 링크드인에서도 만나보세요.</p>
-        </header>
-        <div class="channel-grid reveal">
-          <a class="channel-card" href="https://www.instagram.com/data_learners.official/" target="_blank" rel="noopener" aria-label="데이터러너즈 Instagram (새 창)"><span class="social-icon" aria-hidden="true">IG</span><span class="channel-body"><b>Instagram</b><span class="channel-id">@data_learners.official</span><span class="channel-desc">카드뉴스로 보는 데이터 이야기</span></span><span class="channel-go" aria-hidden="true">↗</span></a>
-          <a class="channel-card" href="https://www.linkedin.com/company/data-learners-kr/" target="_blank" rel="noopener" aria-label="데이터러너즈 LinkedIn 회사 페이지 (새 창)"><span class="social-icon" aria-hidden="true">in</span><span class="channel-body"><b>LinkedIn</b><span class="channel-id">Data Learners</span><span class="channel-desc">데이터러너즈 회사 페이지</span></span><span class="channel-go" aria-hidden="true">↗</span></a>
-        </div>
+        <a class="channel-link" href="https://www.instagram.com/data_learners.official/" target="_blank" rel="noopener" aria-label="데이터러너즈 Instagram (새 창)" title="Instagram"><span class="social-icon" aria-hidden="true">IG</span></a>
+        <a class="channel-link" href="https://www.linkedin.com/company/data-learners-kr/" target="_blank" rel="noopener" aria-label="데이터러너즈 LinkedIn 회사 페이지 (새 창)" title="LinkedIn"><span class="social-icon" aria-hidden="true">in</span></a>
       </div>
     </section>
   </main>
@@ -1423,8 +1406,6 @@
         <a href="#faq">FAQ</a>
         <a href="/assets/data-learners-brochure.pdf" download="데이터러너즈_기업소개서.pdf" data-open-brochure>BROCHURE</a>
         <a href="https://hote.app.n8n.cloud/form/edu-inquiry" data-open-inquiry target="_blank" rel="noopener">CONTACT ↗</a>
-        <a href="https://www.instagram.com/data_learners.official/" target="_blank" rel="noopener" aria-label="데이터러너즈 Instagram (새 창)">INSTAGRAM ↗</a>
-        <a href="https://www.linkedin.com/company/data-learners-kr/" target="_blank" rel="noopener" aria-label="데이터러너즈 LinkedIn 회사 페이지 (새 창)">LINKEDIN ↗</a>
         <a href="/privacy/">개인정보처리방침</a>
       </nav>
     </div>
