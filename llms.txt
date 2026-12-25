@@ -32,6 +32,8 @@
 ## 문의와 프로필
 
 - [교육 문의 폼](https://hote.app.n8n.cloud/form/edu-inquiry): 교육 대상, 형태(기업·기관 출강, 부트캠프·그룹 교육, 개인·소규모 코칭), 관심 과정, 인원, 목표를 받아 이메일로 회신합니다
+- [데이터러너즈 Instagram](https://www.instagram.com/data_learners.official/)
+- [데이터러너즈 LinkedIn 회사 페이지](https://www.linkedin.com/company/data-learners-kr/)
 - [LinkedIn](https://www.linkedin.com/in/hote/)
 - [Tableau Public](https://public.tableau.com/app/profile/hote/vizzes)
 - [GitHub](https://github.com/heoquixote)
