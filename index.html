@@ -594,8 +594,6 @@
     .rv-note{color:var(--subtle);font-size:12.5px}
     @media (max-width:1100px){.rv-card{grid-template-columns:130px minmax(0,1fr) 92px}.rv-src{grid-column:2;grid-row:2}.rv-scores{grid-template-columns:repeat(2,1fr)}.rv-score:nth-child(2){border-right:0}.rv-score:nth-child(-n+2){border-bottom:1px solid var(--line)}}
     @media (max-width:640px){
-      .channel-card{gap:14px}
-      .channel-card .social-icon{width:44px;height:44px;flex-basis:44px;font-size:16px}
       .rv-scores{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:calc(var(--gutter)*-1);border-inline:0;scrollbar-width:none}
       .rv-scores::-webkit-scrollbar{display:none}
       .rv-score{flex:0 0 44%;scroll-snap-align:start;padding:18px 16px;border-bottom:0!important;border-right:1px solid var(--line)!important}
@@ -938,6 +936,8 @@
     }
     @media (max-width:480px){.ambassadors{grid-template-columns:1fr}.ambassador{min-height:0}}
     @media (max-width:640px){
+      .channel-card{gap:14px}
+      .channel-card .social-icon{width:44px;height:44px;flex-basis:44px;font-size:16px}
       .logo-mark{width:36px;height:36px;flex-basis:36px}
       .logo small{display:none}
       .hero h1{font-size:clamp(42px,13vw,60px)}
