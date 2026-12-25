@@ -18,7 +18,7 @@ export const PAGES = [
       ['#career .partner-logo', 5],
       ['#reviewGrid .rv-card', 5],
       ['#faq details', 3],
-      ['#channels .channel-link', 2],
+      ['#siteNav .nav-social a', 2],
       ['#inquiry form, #inquiry [data-open-inquiry]', 1],
     ],
   },
