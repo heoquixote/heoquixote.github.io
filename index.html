@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; upgrade-insecure-requests">
-  <script src="/monitor.js?v=2" data-expect="#courseGrid .course-card,#bookShelf .shelf-item,#reviewGrid .rv-card,#career .career-item,#faq details"></script>
+  <script src="/monitor.js?v=2" data-expect="#courseGrid .course-card,#bookShelf .shelf-item,#reviewGrid .rv-card,#career .career-item,#faq details,#siteNav .nav-social a"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#050607">
   <meta name="description" content="허진성 강사의 데이터러너즈(Data Learners)는 데이터 분석과 AI 활용 능력을 실제 업무 문제와 프로젝트 중심으로 가르칩니다. 개념 이해에서 구현·설명·결과물까지, 학습이 실무 역량으로 전환되는 과정을 설계합니다.">
@@ -69,6 +69,8 @@
         },
         "disambiguatingDescription": "허진성 강사가 운영하는 실무 데이터 교육 브랜드 데이터러너즈(Data Learners, www.data-learners.com)",
         "sameAs": [
+          "https://www.instagram.com/data_learners.official/",
+          "https://www.linkedin.com/company/data-learners-kr/",
           "https://www.linkedin.com/in/hote/",
           "https://public.tableau.com/app/profile/hote/vizzes",
           "https://github.com/heoquixote",
@@ -434,7 +436,7 @@
     .logo-mark{width:42px;height:42px;flex:0 0 42px;background:url("data:image/webp;base64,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") center/contain no-repeat}
     .logo strong{display:block;font:700 16px/1 var(--font-en);letter-spacing:.01em}
     .logo small{display:block;margin-top:5px;color:var(--lime);font:500 11px/1 var(--font-en);letter-spacing:.18em}
-    .nav-links{display:flex;align-items:center;gap:4px}
+    .nav-links{display:flex;align-items:center;gap:4px;margin-left:auto}
     .nav-links a:not(.btn){position:relative;padding:10px 14px;color:var(--text-2);font-size:15px;font-weight:550;border-radius:var(--r-sm);transition:color .2s}
     .nav-links a:not(.btn):after{content:"";position:absolute;left:14px;right:14px;bottom:4px;height:2px;background:var(--lime);transform:scaleX(0);transform-origin:left;transition:transform .25s var(--ease)}
     .nav-links a:not(.btn):hover{color:var(--text)}
@@ -456,6 +458,13 @@
     .nav-more-menu b{font-size:15px;font-weight:700}
     .nav-more-menu small{color:var(--muted);font-size:12.5px;font-weight:500}
     .nav-more-label{display:block;margin:6px 14px 0;padding:10px 0 4px;border-top:1px solid var(--line-strong);color:var(--muted);font:600 11px/1 var(--font-en);letter-spacing:.14em}
+    .nav-social{display:flex;align-items:center;flex:none}
+    .nav-social a,.nav-links .nav-social a:not(.btn){display:flex;padding:7px 3px;border-radius:var(--r-sm)}
+    .nav-links .nav-social a:after{display:none}
+    .nav-links .nav-social{margin-left:8px}
+    .nav-social-bar{display:none}
+    .nav-social .social-icon{width:30px;height:30px;flex-basis:30px;font-size:12px;transition:border-color .2s}
+    .nav-social a:hover .social-icon{border-color:var(--lime)}
     .menu-toggle{display:none;width:44px;height:44px;border:1px solid var(--line-strong);border-radius:var(--r-sm);background:transparent;position:relative}
     .menu-toggle span{position:absolute;left:12px;right:12px;height:2px;background:var(--text);transition:transform .25s var(--ease),opacity .2s}
     .menu-toggle span:nth-child(1){top:15px}.menu-toggle span:nth-child(2){top:21px}.menu-toggle span:nth-child(3){top:27px}
@@ -863,10 +872,18 @@
     @keyframes pop{from{opacity:0;transform:translateY(12px) scale(.98)}}
 
     /* ============ Responsive ============ */
-    @media (max-width:1080px) and (min-width:961px){
+    @media (max-width:1240px) and (min-width:961px){
       .nav-inner{gap:16px}
-      .nav-links a:not(.btn),.nav-more-toggle{padding:10px 7px!important;font-size:14px}
+      .nav-links>a:not(.btn),.nav-more-toggle{padding:10px 7px!important;font-size:14px}
       .nav-links .btn{margin-left:6px}
+    }
+    @media (max-width:1120px) and (min-width:961px){
+      .nav-inner{gap:10px}
+      .logo small{display:none}
+    }
+    @media (max-width:1023px) and (min-width:961px){
+      .nav-links>a:not(.btn),.nav-more-toggle{padding:10px 5px!important}
+      .nav-links .nav-social{margin-left:0}
     }
     @media (max-width:1100px){
       .nav-links a:not(.btn),.nav-more-toggle{padding:10px}
@@ -897,6 +914,9 @@
     @media (max-width:960px){
       :root{--nav-h:68px}
       .menu-toggle{display:block}
+      .nav-inner{gap:10px}
+      .nav-social-bar{display:flex;margin-left:auto}
+      .nav-links .nav-social{display:none}
       .nav-links{position:fixed;left:0;right:0;top:var(--nav-h);max-height:calc(100svh - var(--nav-h));overflow-y:auto;flex-direction:column;align-items:stretch;gap:0;padding:8px var(--gutter) 24px;background:var(--bg);box-shadow:0 30px 60px rgba(0,0,0,.6);border-bottom:1px solid var(--line);transform:translateY(-8px);opacity:0;visibility:hidden;transition:opacity .2s,transform .25s var(--ease),visibility 0s .25s}
       .site-nav.open .nav-links{opacity:1;visibility:visible;transform:none;transition:opacity .2s,transform .25s var(--ease)}
       .nav-links a:not(.btn){padding:16px 0;border-bottom:1px solid var(--line);font-size:17px}
@@ -973,6 +993,10 @@
         <span class="logo-mark" aria-hidden="true"></span>
         <span><strong>DATA LEARNERS</strong><small>LEARN · BUILD · APPLY</small></span>
       </a>
+      <div class="nav-social nav-social-bar" role="group" aria-label="데이터러너즈 공식 채널">
+        <a href="https://www.instagram.com/data_learners.official/" target="_blank" rel="noopener" aria-label="데이터러너즈 Instagram (새 창)" title="Instagram"><span class="social-icon" aria-hidden="true">IG</span></a>
+        <a href="https://www.linkedin.com/company/data-learners-kr/" target="_blank" rel="noopener" aria-label="데이터러너즈 LinkedIn 회사 페이지 (새 창)" title="LinkedIn"><span class="social-icon" aria-hidden="true">in</span></a>
+      </div>
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="navLinks" aria-label="메뉴 열기"><span></span><span></span><span></span></button>
       <nav class="nav-links" id="navLinks" aria-label="주요 메뉴">
         <a href="#courses">교육과정</a>
@@ -991,6 +1015,10 @@
             <span class="nav-more-label">대시보드</span>
             <a href="/dashboard/"><b>웹 대시보드</b><small>KDT 모니터링</small></a>
           </div>
+        </div>
+        <div class="nav-social" role="group" aria-label="데이터러너즈 공식 채널">
+          <a href="https://www.instagram.com/data_learners.official/" target="_blank" rel="noopener" aria-label="데이터러너즈 Instagram (새 창)" title="Instagram"><span class="social-icon" aria-hidden="true">IG</span></a>
+          <a href="https://www.linkedin.com/company/data-learners-kr/" target="_blank" rel="noopener" aria-label="데이터러너즈 LinkedIn 회사 페이지 (새 창)" title="LinkedIn"><span class="social-icon" aria-hidden="true">in</span></a>
         </div>
         <a class="btn btn-sm" href="/assets/data-learners-brochure.pdf" download="데이터러너즈_기업소개서.pdf" data-open-brochure>기업소개서</a>
         <a class="btn btn-primary btn-sm" href="https://hote.app.n8n.cloud/form/edu-inquiry" data-open-inquiry target="_blank" rel="noopener">교육 문의</a>
