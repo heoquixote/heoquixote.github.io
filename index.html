@@ -459,12 +459,12 @@
     .nav-more-menu small{color:var(--muted);font-size:12.5px;font-weight:500}
     .nav-more-label{display:block;margin:6px 14px 0;padding:10px 0 4px;border-top:1px solid var(--line-strong);color:var(--muted);font:600 11px/1 var(--font-en);letter-spacing:.14em}
     .nav-social{display:flex;align-items:center;flex:none}
-    .nav-social a,.nav-links .nav-social a:not(.btn){display:flex;padding:7px 3px;border-radius:var(--r-sm)}
+    .nav-social a,.nav-links .nav-social a:not(.btn){display:flex;padding:11px 8px;color:var(--text-2);border-radius:var(--r-sm);transition:color .2s}
     .nav-links .nav-social a:after{display:none}
     .nav-links .nav-social{margin-left:8px}
     .nav-social-bar{display:none}
-    .nav-social .social-icon{width:30px;height:30px;flex-basis:30px;font-size:12px;transition:border-color .2s}
-    .nav-social a:hover .social-icon{border-color:var(--lime)}
+    .nav-social svg{width:20px;height:20px;fill:currentColor}
+    .nav-social a:hover,.nav-links .nav-social a:not(.btn):hover{color:var(--lime)}
     .menu-toggle{display:none;width:44px;height:44px;border:1px solid var(--line-strong);border-radius:var(--r-sm);background:transparent;position:relative}
     .menu-toggle span{position:absolute;left:12px;right:12px;height:2px;background:var(--text);transition:transform .25s var(--ease),opacity .2s}
     .menu-toggle span:nth-child(1){top:15px}.menu-toggle span:nth-child(2){top:21px}.menu-toggle span:nth-child(3){top:27px}
@@ -913,7 +913,7 @@
     }
     @media (max-width:960px){
       :root{--nav-h:68px}
-      .menu-toggle{display:block}
+      .menu-toggle{display:block;flex:none}
       .nav-inner{gap:10px}
       .nav-social-bar{display:flex;margin-left:auto}
       .nav-links .nav-social{display:none}
@@ -942,6 +942,7 @@
       .instructor-visual{max-width:560px;width:100%}
       .social-links{grid-template-columns:1fr}
     }
+    @media (max-width:350px){.nav-inner{gap:6px}.nav-social a{padding:11px 5px}}
     @media (max-width:480px){.ambassadors{grid-template-columns:1fr}.ambassador{min-height:0}}
     @media (max-width:640px){
       .logo-mark{width:36px;height:36px;flex-basis:36px}
@@ -987,6 +988,8 @@
   <a class="skip-link" href="#main">본문으로 건너뛰기</a>
   <div class="run-progress" aria-hidden="true"><i></i></div>
 
+  <!-- 아이콘: Bootstrap Icons 1.11.3 (MIT) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="ic-instagram" viewBox="0 0 16 16"><path d="M8 0C5.829 0 5.556.01 4.703.048 3.85.088 3.269.222 2.76.42a3.9 3.9 0 0 0-1.417.923A3.9 3.9 0 0 0 .42 2.76C.222 3.268.087 3.85.048 4.7.01 5.555 0 5.827 0 8.001c0 2.172.01 2.444.048 3.297.04.852.174 1.433.372 1.942.205.526.478.972.923 1.417.444.445.89.719 1.416.923.51.198 1.09.333 1.942.372C5.555 15.99 5.827 16 8 16s2.444-.01 3.298-.048c.851-.04 1.434-.174 1.943-.372a3.9 3.9 0 0 0 1.416-.923c.445-.445.718-.891.923-1.417.197-.509.332-1.09.372-1.942C15.99 10.445 16 10.173 16 8s-.01-2.445-.048-3.299c-.04-.851-.175-1.433-.372-1.941a3.9 3.9 0 0 0-.923-1.417A3.9 3.9 0 0 0 13.24.42c-.51-.198-1.092-.333-1.943-.372C10.443.01 10.172 0 7.998 0zm-.717 1.442h.718c2.136 0 2.389.007 3.232.046.78.035 1.204.166 1.486.275.373.145.64.319.92.599s.453.546.598.92c.11.281.24.705.275 1.485.039.843.047 1.096.047 3.231s-.008 2.389-.047 3.232c-.035.78-.166 1.203-.275 1.485a2.5 2.5 0 0 1-.599.919c-.28.28-.546.453-.92.598-.28.11-.704.24-1.485.276-.843.038-1.096.047-3.232.047s-2.39-.009-3.233-.047c-.78-.036-1.203-.166-1.485-.276a2.5 2.5 0 0 1-.92-.598 2.5 2.5 0 0 1-.6-.92c-.109-.281-.24-.705-.275-1.485-.038-.843-.046-1.096-.046-3.233s.008-2.388.046-3.231c.036-.78.166-1.204.276-1.486.145-.373.319-.64.599-.92s.546-.453.92-.598c.282-.11.705-.24 1.485-.276.738-.034 1.024-.044 2.515-.045zm4.988 1.328a.96.96 0 1 0 0 1.92.96.96 0 0 0 0-1.92m-4.27 1.122a4.109 4.109 0 1 0 0 8.217 4.109 4.109 0 0 0 0-8.217m0 1.441a2.667 2.667 0 1 1 0 5.334 2.667 2.667 0 0 1 0-5.334"/></symbol><symbol id="ic-linkedin" viewBox="0 0 16 16"><path d="M0 1.146C0 .513.526 0 1.175 0h13.65C15.474 0 16 .513 16 1.146v13.708c0 .633-.526 1.146-1.175 1.146H1.175C.526 16 0 15.487 0 14.854zm4.943 12.248V6.169H2.542v7.225zm-1.2-8.212c.837 0 1.358-.554 1.358-1.248-.015-.709-.52-1.248-1.342-1.248S2.4 3.226 2.4 3.934c0 .694.521 1.248 1.327 1.248zm4.908 8.212V9.359c0-.216.016-.432.08-.586.173-.431.568-.878 1.232-.878.869 0 1.216.662 1.216 1.634v3.865h2.401V9.25c0-2.22-1.184-3.252-2.764-3.252-1.274 0-1.845.7-2.165 1.193v.025h-.016l.016-.025V6.169h-2.4c.03.678 0 7.225 0 7.225z"/></symbol></svg>
   <header class="site-nav" id="siteNav">
     <div class="shell nav-inner">
       <a class="logo" href="#top" aria-label="데이터러너즈 홈">
@@ -994,8 +997,8 @@
         <span><strong>DATA LEARNERS</strong><small>LEARN · BUILD · APPLY</small></span>
       </a>
       <div class="nav-social nav-social-bar" role="group" aria-label="데이터러너즈 공식 채널">
-        <a href="https://www.instagram.com/data_learners.official/" target="_blank" rel="noopener" aria-label="데이터러너즈 Instagram (새 창)" title="Instagram"><span class="social-icon" aria-hidden="true">IG</span></a>
-        <a href="https://www.linkedin.com/company/data-learners-kr/" target="_blank" rel="noopener" aria-label="데이터러너즈 LinkedIn 회사 페이지 (새 창)" title="LinkedIn"><span class="social-icon" aria-hidden="true">in</span></a>
+        <a href="https://www.instagram.com/data_learners.official/" target="_blank" rel="noopener" aria-label="데이터러너즈 Instagram (새 창)" title="Instagram"><svg aria-hidden="true"><use href="#ic-instagram"/></svg></a>
+        <a href="https://www.linkedin.com/company/data-learners-kr/" target="_blank" rel="noopener" aria-label="데이터러너즈 LinkedIn 회사 페이지 (새 창)" title="LinkedIn"><svg aria-hidden="true"><use href="#ic-linkedin"/></svg></a>
       </div>
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="navLinks" aria-label="메뉴 열기"><span></span><span></span><span></span></button>
       <nav class="nav-links" id="navLinks" aria-label="주요 메뉴">
@@ -1017,8 +1020,8 @@
           </div>
         </div>
         <div class="nav-social" role="group" aria-label="데이터러너즈 공식 채널">
-          <a href="https://www.instagram.com/data_learners.official/" target="_blank" rel="noopener" aria-label="데이터러너즈 Instagram (새 창)" title="Instagram"><span class="social-icon" aria-hidden="true">IG</span></a>
-          <a href="https://www.linkedin.com/company/data-learners-kr/" target="_blank" rel="noopener" aria-label="데이터러너즈 LinkedIn 회사 페이지 (새 창)" title="LinkedIn"><span class="social-icon" aria-hidden="true">in</span></a>
+          <a href="https://www.instagram.com/data_learners.official/" target="_blank" rel="noopener" aria-label="데이터러너즈 Instagram (새 창)" title="Instagram"><svg aria-hidden="true"><use href="#ic-instagram"/></svg></a>
+          <a href="https://www.linkedin.com/company/data-learners-kr/" target="_blank" rel="noopener" aria-label="데이터러너즈 LinkedIn 회사 페이지 (새 창)" title="LinkedIn"><svg aria-hidden="true"><use href="#ic-linkedin"/></svg></a>
         </div>
         <a class="btn btn-sm" href="/assets/data-learners-brochure.pdf" download="데이터러너즈_기업소개서.pdf" data-open-brochure>기업소개서</a>
         <a class="btn btn-primary btn-sm" href="https://hote.app.n8n.cloud/form/edu-inquiry" data-open-inquiry target="_blank" rel="noopener">교육 문의</a>
