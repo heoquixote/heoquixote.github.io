@@ -313,6 +313,7 @@ input:focus,select:focus,textarea:focus { outline:none; border-color:var(--lime)
 .mday-grid label { min-height:36px; padding:0; justify-content:center; border-radius:10px; font-family:var(--font-en); font-variant-numeric:tabular-nums; }
 .mday-grid label.last { grid-column:span 4; font-family:inherit; }
 .month-mini { display:inline-flex; align-items:center; margin-right:6px; padding:0 6px; height:18px; border-radius:4px; background:var(--lime-soft); color:var(--lime); font-size:11px; font-weight:700; }
+.holi-mini { display:inline-flex; align-items:center; margin-right:6px; padding:0 6px; height:18px; border-radius:4px; background:var(--surface-3); color:var(--text-2); font-size:11px; font-weight:700; }
 .month-tag { color:var(--lime); font-weight:700; }
 .recent { display:flex; gap:8px; overflow-x:auto; padding-bottom:2px; scrollbar-width:none; }
 .recent::-webkit-scrollbar { display:none; }
@@ -1220,6 +1221,10 @@ button.job-opt:not(:disabled):hover { border-color:color-mix(in srgb, var(--jc) 
       <div class="chips mday-grid" id="rfMdays" hidden></div>
       <p class="hint" id="rfMdayHint" hidden>29·30·31일을 고르면 그 날짜가 없는 달에는 말일에 나와요. 고른 날에만 오늘의 퀘스트·달성률·21시 알림에 들어갑니다.</p>
     </div>
+    <div class="field">
+      <label class="chip" style="justify-self:start;min-height:36px;cursor:pointer"><input type="checkbox" id="rfHoliday" aria-describedby="rfHolidayHint"> 공휴일 제외</label>
+      <p class="hint" id="rfHolidayHint">켜면 공휴일(명절·대체공휴일 포함)에는 이 루틴이 나오지 않고, 쉬어도 달성률과 연속 기록은 그대로예요. 켠 날부터 적용되며 임시공휴일은 빠지지 않아요.</p>
+    </div>
     <div class="row2">
       <div class="field"><label for="rfStart">시작 시각</label><input type="time" id="rfStart"></div>
       <div class="field"><label for="rfEnd">종료 시각</label><input type="time" id="rfEnd"></div>
@@ -1566,13 +1571,44 @@ button.job-opt:not(:disabled):hover { border-color:color-mix(in srgb, var(--jc) 
   function routineById(id) { for (var i = 0; i < state.routines.length; i++) if (state.routines[i].id === id) return state.routines[i]; return null; }
   // 월별 루틴: r.repeat === 'monthly', r.mdays = [1~31, 0=말일]. 그 달에 없는 날짜(29~31일)는 말일에 나온다. r.days는 []로 둬서 이전 버전 앱·서버 집계에는 나타나지 않게 한다.
   function lastDom(date) { return new Date(+date.slice(0, 4), +date.slice(5, 7), 0).getDate(); }
-  function routineOn(r, date) {
+  function repeatOn(r, date) {
     if (r.repeat === 'monthly') {
       var dd = +date.slice(8, 10), last = lastDom(date);
       return (r.mdays || []).some(function (m) { m = +m; return m === 0 || m >= last ? dd === last : dd === m; });
     }
     return (r.days || []).indexOf(dow(date)) >= 0;
   }
+  // 공휴일(대체공휴일 포함). 2027년은 우주항공청 월력요항, 2028년은 한국천문연구원 달력자료 기준(월력요항 발표 후 재확인).
+  // 표에 없는 해와 임시공휴일은 평일처럼 다룬다. 21시 푸시(n8n WInuDmA6Vx8GDFhP)에 같은 표와 규칙이 있으니 함께 수정
+  var HOLIDAYS = {
+    '2026-12-25': '성탄절',
+    '2027-01-01': '새해 첫날', '2027-02-06': '설날 연휴', '2027-02-07': '설날', '2027-02-08': '설날 연휴', '2027-02-09': '설날 대체공휴일', '2027-03-01': '삼일절',
+    '2027-05-01': '노동절', '2027-05-03': '노동절 대체공휴일', '2027-05-05': '어린이날', '2027-05-13': '부처님오신날', '2027-06-06': '현충일',
+    '2027-07-17': '제헌절', '2027-07-19': '제헌절 대체공휴일', '2027-08-15': '광복절', '2027-08-16': '광복절 대체공휴일',
+    '2027-09-14': '추석 연휴', '2027-09-15': '추석', '2027-09-16': '추석 연휴', '2027-10-03': '개천절', '2027-10-04': '개천절 대체공휴일',
+    '2027-10-09': '한글날', '2027-10-11': '한글날 대체공휴일', '2027-12-25': '성탄절', '2027-12-27': '성탄절 대체공휴일',
+    '2028-01-01': '새해 첫날', '2028-01-26': '설날 연휴', '2028-01-27': '설날', '2028-01-28': '설날 연휴', '2028-03-01': '삼일절', '2028-04-12': '국회의원 선거일',
+    '2028-05-01': '노동절', '2028-05-02': '부처님오신날', '2028-05-05': '어린이날', '2028-06-06': '현충일', '2028-07-17': '제헌절', '2028-08-15': '광복절',
+    '2028-10-02': '추석 연휴', '2028-10-03': '추석·개천절', '2028-10-04': '추석 연휴', '2028-10-05': '추석 대체공휴일', '2028-10-09': '한글날', '2028-12-25': '성탄절'
+  };
+  // 공휴일 제외: r.holidayOff = [{ from, to }] (to ''는 켜져 있음). 켜고 끈 날을 남겨서 지난 날의 달성률·연속 기록·보스 결과가 바뀌지 않게 한다.
+  // asOf를 주면 그날 켜져 있던 설정이 계속된다고 보고 계산 (주간 보스 선정용)
+  function holidayOffOn(r) { var g = (r.holidayOff || []).slice(-1)[0]; return !!g && !g.to; }
+  function holidayOff(r, date, asOf) {
+    return !!HOLIDAYS[date] && (r.holidayOff || []).some(function (g) { var at = asOf || date; return at >= g.from && (!g.to || at <= g.to); });
+  }
+  // 설정을 바꾼 결과 구간. 오늘 이미 체크·건너뛰기한 루틴은 내일부터 적용해 오늘 기록을 그대로 둔다
+  function holidayRanges(r, on, isNew) {
+    var gs = (r.holidayOff || []).slice(), today = todayStr();
+    if (on === holidayOffOn(r)) return gs;
+    if (on) {
+      var logged = state.logs.some(function (l) { return l.routine_id === r.id && l.log_date === today; });
+      return gs.concat([{ from: isNew ? r.from || today : logged ? addDays(today, 1) : today, to: '' }]);
+    }
+    var g = gs.pop(), to = addDays(today, -1);
+    return to < g.from ? gs : gs.concat([{ from: g.from, to: to }]);
+  }
+  function routineOn(r, date, asOf) { return repeatOn(r, date) && !holidayOff(r, date, asOf); }
   function mdayLabel(m) { return +m === 0 ? '말일' : m + '일'; }
   function repeatLabel(r) { return r.repeat === 'monthly' ? '매월 ' + (r.mdays || []).slice().sort(function (a, b) { return (+a || 99) - (+b || 99); }).map(mdayLabel).join('·') : ''; }
   function scheduledOn(date) {
@@ -1584,15 +1620,19 @@ button.job-opt:not(:disabled):hover { border-color:color-mix(in srgb, var(--jc) 
       return routineOn(r, date);
     });
   }
+  // 공휴일 제외로 이 날 쉬는 루틴
+  function restingOn(date) {
+    return state.routines.filter(function (r) { return r.active && date >= (r.from || SEASON_START) && !(r.until && date > r.until) && repeatOn(r, date) && holidayOff(r, date); });
+  }
   // 과거 통계용: 비활성 루틴도 기간 안이면 집계 (비활성은 오늘 이후 숨김 의미)
-  function scheduledForStats(date) {
+  function scheduledForStats(date, asOf) {
     return state.routines.filter(function (r) {
       var from = r.from || SEASON_START;
       if (date < from) return false;
       if (r.until && date > r.until) return false;
       if (!r.active && !r.inactiveSince) return false;
       if (!r.active && r.inactiveSince && date >= r.inactiveSince) return false;
-      return routineOn(r, date);
+      return routineOn(r, date, asOf);
     });
   }
 
@@ -1634,10 +1674,10 @@ button.job-opt:not(:disabled):hover { border-color:color-mix(in srgb, var(--jc) 
   }
   function round10(n) { return Math.round(n / 10) * 10; }
   // 이번 주 예정 루틴 통계: 루틴별 예정 횟수, 능력치별 예정 XP, 총 체크 수, 루틴 있는 날 수
-  function weekPlan(ws) {
+  function weekPlan(ws, asOf) {
     var per = {}, catXp = {}, checks = 0, days = 0;
     for (var i = 0; i < 7; i++) {
-      var s = scheduledForStats(addDays(ws, i)); if (s.length) days++;
+      var s = scheduledForStats(addDays(ws, i), asOf); if (s.length) days++;
       s.forEach(function (r) { per[r.id] = (per[r.id] || 0) + 1; catXp[r.category] = (catXp[r.category] || 0) + (+r.xp || 0); checks++; });
     }
     return { per: per, catXp: catXp, checks: checks, days: days };
@@ -1674,9 +1714,14 @@ button.job-opt:not(:disabled):hover { border-color:color-mix(in srgb, var(--jc) 
   var spCache = {};
   function pickSpecies(ws) {
     if (spCache[ws]) return spCache[ws];
-    var prev = ws > ROSTER_START ? pickSpecies(addDays(ws, -7)).sp.id : '', plan = weekPlan(ws);
+    var prev = ws > ROSTER_START ? pickSpecies(addDays(ws, -7)).sp.id : '', plan = weekPlan(ws, ws);
     var n = BOSS_ROSTER.length, start = ((weekIdx(ws) % n) + n) % n, res = null;
     for (var i = 0; i < n && !res; i++) { var sp = BOSS_ROSTER[(start + i) % n], m = sp.id !== prev && speciesMission(sp, ws, plan); if (m) res = { sp: sp, m: m, plan: plan }; }
+    // 주중에 공휴일 제외를 켜거나 꺼도 보스는 그대로 두고, 쉬는 날만큼 목표만 낮춘다 (이미 격파한 보스가 되살아나지 않게)
+    if (res) {
+      var cur = weekPlan(ws), m2 = speciesMission(res.sp, ws, cur), tg = res.m.rid ? cur.per[res.m.rid] : m2 && m2.target;
+      if (tg < res.m.target) res.m.target = tg;
+    }
     return (spCache[ws] = res || { sp: BOSS_ROSTER[1], m: { target: 6 }, plan: plan }); // 크라켄(기록한 날)은 항상 가능
   }
   function bossGoal(type, target, r, cat) {
@@ -2166,6 +2211,7 @@ button.job-opt:not(:disabled):hover { border-color:color-mix(in srgb, var(--jc) 
     // 비활성 루틴이라도 그날 기록이 있으면 보여주기
     logs.forEach(function (l) { if ((l.kind === 'routine' || l.kind === 'skip') && !sched.some(function (r) { return r.id === l.routine_id; })) { var r = routineById(l.routine_id); if (r) sched.push(r); } });
     sched.sort(function (a, b) { return (a.start || '99') < (b.start || '99') ? -1 : 1; });
+    var rest = restingOn(date).filter(function (r) { return sched.indexOf(r) < 0; });
     var info = dayOf(all, date);
     var pct = info.denom ? Math.round(info.done / info.denom * 100) : 0;
     var C = 2 * Math.PI * 18;
@@ -2179,6 +2225,7 @@ button.job-opt:not(:disabled):hover { border-color:color-mix(in srgb, var(--jc) 
       (date === today && today === realToday() && extOn(today) ? '<div class="item-note">⏰ 오늘 마감이 내일 새벽 ' + EXT_HOUR + '시까지 연장돼 있어요.</div>' : '') +
       (date === today && boostActive() ? '<div class="item-note boost">⚡ XP 부스터 켜짐 · ' + (ymd(new Date(Date.parse(boostActive().at) + BOOST_HOURS * 36e5)) !== realToday() ? '내일 ' : '') + hhmm(Date.parse(boostActive().at) + BOOST_HOURS * 36e5) + '까지 기록 XP ×1.5' + (info.boostXp ? ' · 이 날 +' + info.boostXp + ' XP' : '') + '</div>' : (info.boostXp ? '<div class="item-note boost">⚡ 부스터 보너스 +' + info.boostXp + ' XP</div>' : '')) +
       (info.potion ? '<div class="shield-note">💊 복귀 포션으로 퍼펙트 연속 ' + info.potion.before + '일 → ' + info.potion.after + '일로 이어졌어요.</div>' : '') +
+      (rest.length ? '<div class="item-note">🏖 ' + esc(HOLIDAYS[date]) + ' · 쉬는 루틴: ' + rest.map(function (r) { return esc(((r.emoji || '') + ' ' + r.title).trim()); }).join(', ') + '</div>' : '') +
       (info.shielded ? '<div class="shield-note">🛡 보호권 1장을 써서 연속 기록을 지켰습니다.</div>' : (dayOf(all, addDays(date, -1)).shielded && date === today ? '<div class="shield-note">🛡 어제 빠진 날은 보호권 1장으로 연속 기록을 지켰어요. 남은 보호권 ' + all.shields + '장</div>' : '')) + '</div>';
     renderBoss(all, date);
     renderComeback(all, date);
@@ -2673,7 +2720,7 @@ button.job-opt:not(:disabled):hover { border-color:color-mix(in srgb, var(--jc) 
       var dm = r.repeat === 'monthly' ? '<span class="month-mini">📅 ' + esc(repeatLabel(r)) + '</span>' : '<span class="days-mini">' + [1,2,3,4,5,6,0].map(function (i) { return '<i class="' + ((r.days || []).indexOf(i) >= 0 ? 'on' : '') + '">' + DOW[i] + '</i>'; }).join('') + '</span>';
       var period = (r.from || SEASON_START) + (r.until ? ' ~ ' + r.until : ' ~');
       return '<div class="routine-row' + (r.active ? '' : ' off') + '"><div class="ico">' + esc(r.emoji) + '</div><div><div class="t">' + esc(r.title) + ' <span class="tag" style="color:' + c.color + '">' + c.en + '</span></div>' +
-        '<div class="s">' + dm + (r.start ? r.start + '–' + (r.end || '') + ' · ' : '') + r.xp + 'XP · ' + period + (r.active ? '' : ' · 꺼짐') + '</div></div>' +
+        '<div class="s">' + dm + (holidayOffOn(r) ? '<span class="holi-mini">공휴일 제외</span>' : '') + (r.start ? r.start + '–' + (r.end || '') + ' · ' : '') + r.xp + 'XP · ' + period + (r.active ? '' : ' · 꺼짐') + '</div></div>' +
         '<button class="btn btn-sm" data-edit="' + esc(r.id) + '">편집</button></div>';
     }).join('') || '<div class="empty">루틴이 없습니다.</div>';
   }
@@ -2850,7 +2897,7 @@ button.job-opt:not(:disabled):hover { border-color:color-mix(in srgb, var(--jc) 
     editingId = id; var r = id ? routineById(id) : { title: '', emoji: '⭐', category: 'study', days: [1,2,3,4,5], start: '', end: '', from: todayStr() < SEASON_START ? SEASON_START : todayStr(), until: '', xp: 20, minutes: 30, active: true };
     $('routineSheetTitle').textContent = id ? '루틴 편집' : '새 루틴';
     $('rfTitle').value = r.title; $('rfEmoji').value = r.emoji; $('rfStart').value = r.start || ''; $('rfEnd').value = r.end || '';
-    $('rfFrom').value = r.from || SEASON_START; $('rfUntil').value = r.until || ''; $('rfXp').value = r.xp; $('rfMin').value = r.minutes || 0; $('rfActive').checked = r.active !== false; $('rfMini').value = r.mini || '';
+    $('rfFrom').value = r.from || SEASON_START; $('rfUntil').value = r.until || ''; $('rfXp').value = r.xp; $('rfMin').value = r.minutes || 0; $('rfActive').checked = r.active !== false; $('rfMini').value = r.mini || ''; $('rfHoliday').checked = holidayOffOn(r);
     rfCat = r.category; catChips($('rfCats'), rfCat, function (k) { rfCat = k; });
     var wd = r.repeat === 'monthly' ? [1,2,3,4,5] : (r.days || []), mds = (r.mdays || []).map(Number);
     $('rfDays').innerHTML = [1,2,3,4,5,6,0].map(function (i) { return '<label><input type="checkbox" value="' + i + '"' + (wd.indexOf(i) >= 0 ? ' checked' : '') + '><span>' + DOW[i] + '</span></label>'; }).join('');
@@ -2892,9 +2939,10 @@ button.job-opt:not(:disabled):hover { border-color:color-mix(in srgb, var(--jc) 
       var r = routineById(editingId);
       if (r.active && !data.active) data.inactiveSince = todayStr();
       if (data.active) data.inactiveSince = '';
+      if (r.holidayOff || $('rfHoliday').checked) data.holidayOff = holidayRanges(r, $('rfHoliday').checked);
       Object.assign(r, data);
     } else {
-      data.id = 'r' + Date.now().toString(36); state.routines.push(data);
+      data.id = 'r' + Date.now().toString(36); if ($('rfHoliday').checked) data.holidayOff = holidayRanges(data, true, true); state.routines.push(data);
     }
     closeSheet(); saveRoutines('루틴을 저장했습니다.');
   });
