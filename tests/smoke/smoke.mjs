@@ -11,6 +11,7 @@ import { chromium, devices } from 'playwright';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { PAGES, IGNORE_URL, IGNORE_CONSOLE } from './pages.mjs';
 import { questHoliday } from './quest-holiday.mjs';
+import { questBadges } from './quest-badges.mjs';
 
 const BASE = (process.argv[2] || process.env.BASE_URL || 'http://localhost:8080').replace(/\/$/, '');
 const LIVE = !/localhost|127\.0\.0\.1/.test(BASE);
@@ -110,14 +111,18 @@ for (const page of PAGES) {
   }
 }
 // 로그인 뒤 화면은 예시 데이터로 로컬에서만 확인한다
+const SCENARIOS = [
+  { key: 'quest-holiday', name: '공휴일 제외', run: questHoliday, last: 'today' },
+  { key: 'quest-badges', name: '고난도 업적', run: questBadges, last: 'hard' },
+];
 if (!LIVE) {
-  for (const vp of VIEWPORTS) {
+  for (const s of SCENARIOS) for (const vp of VIEWPORTS) {
     const ctx = await browser.newContext({ ...vp.opts, serviceWorkers: 'block', locale: 'ko-KR', timezoneId: 'Asia/Seoul' });
-    const shot = (n) => `${OUT}/screens/quest-holiday-${n}-${vp.key}.png`, t0 = Date.now();
-    const problems = await questHoliday(ctx, await ctx.newPage(), BASE, shot).catch((e) => [{ kind: '시나리오', detail: e.message.replace(/\s*\n\s*/g, ' ').slice(0, 600) }]);
+    const shot = (n) => `${OUT}/screens/${s.key}-${n}-${vp.key}.png`, t0 = Date.now();
+    const problems = await s.run(ctx, await ctx.newPage(), BASE, shot).catch((e) => [{ kind: '시나리오', detail: e.message.replace(/\s*\n\s*/g, ' ').slice(0, 600) }]);
     await ctx.close();
-    results.push({ path: '/quest/', name: 'Learners Quest 공휴일 제외', viewport: vp.key, status: 200, ms: Date.now() - t0, problems, screenshot: shot('today') });
-    console.log(`${problems.length ? '✗' : '✓'} /quest/ 공휴일 제외 [${vp.key}]${problems.map((p) => `\n    - ${p.kind}: ${p.detail.split('\n')[0]}`).join('')}`);
+    results.push({ path: '/quest/', name: `Learners Quest ${s.name}`, viewport: vp.key, status: 200, ms: Date.now() - t0, problems, screenshot: shot(s.last) });
+    console.log(`${problems.length ? '✗' : '✓'} /quest/ ${s.name} [${vp.key}]${problems.map((p) => `\n    - ${p.kind}: ${p.detail.split('\n')[0]}`).join('')}`);
   }
 }
 await browser.close();
