@@ -114,7 +114,7 @@ if (!LIVE) {
   for (const vp of VIEWPORTS) {
     const ctx = await browser.newContext({ ...vp.opts, serviceWorkers: 'block', locale: 'ko-KR', timezoneId: 'Asia/Seoul' });
     const shot = (n) => `${OUT}/screens/quest-holiday-${n}-${vp.key}.png`, t0 = Date.now();
-    const problems = await questHoliday(ctx, await ctx.newPage(), BASE, shot).catch((e) => [{ kind: '시나리오', detail: e.message }]);
+    const problems = await questHoliday(ctx, await ctx.newPage(), BASE, shot).catch((e) => [{ kind: '시나리오', detail: e.message.replace(/\s*\n\s*/g, ' ').slice(0, 600) }]);
     await ctx.close();
     results.push({ path: '/quest/', name: 'Learners Quest 공휴일 제외', viewport: vp.key, status: 200, ms: Date.now() - t0, problems, screenshot: shot('today') });
     console.log(`${problems.length ? '✗' : '✓'} /quest/ 공휴일 제외 [${vp.key}]${problems.map((p) => `\n    - ${p.kind}: ${p.detail.split('\n')[0]}`).join('')}`);

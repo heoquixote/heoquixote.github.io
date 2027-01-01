@@ -29,7 +29,7 @@ export async function questHoliday(ctx, tab, base, shot) {
     return json({ ok: false, error: 'smoke-test' });
   });
   await tab.clock.install({ time: new Date('2027-01-01T14:00:00+09:00') });
-  await tab.addInitScript(() => { localStorage.setItem('dl_quest_token', 'smoke'); localStorage.setItem('dl_quest_name', '예시'); });
+  await tab.addInitScript(() => { localStorage.setItem('dl_quest_token', 'smoke'); localStorage.setItem('dl_quest_name', '예시'); localStorage.setItem('dl_quest_season_seen_2026-12', '1'); }); // 지난달 시즌 결산 창은 이 시나리오와 무관해 이미 본 것으로 둔다
   await tab.goto(`${base}/quest/`, { waitUntil: 'load', timeout: 45000 });
   const text = (sel) => tab.locator(sel).innerText();
   const open = (name) => tab.locator(`[role=tab][data-tab="${name}"]:visible`).first().click();
