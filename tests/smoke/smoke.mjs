@@ -10,6 +10,7 @@
 import { chromium, devices } from 'playwright';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { PAGES, IGNORE_URL, IGNORE_CONSOLE } from './pages.mjs';
+import { questHoliday } from './quest-holiday.mjs';
 
 const BASE = (process.argv[2] || process.env.BASE_URL || 'http://localhost:8080').replace(/\/$/, '');
 const LIVE = !/localhost|127\.0\.0\.1/.test(BASE);
@@ -106,6 +107,17 @@ for (const page of PAGES) {
     const r = await checkPage(browser, page, vp);
     results.push(r);
     console.log(`${r.problems.length ? '✗' : '✓'} ${r.path} [${r.viewport}] ${r.ms}ms${r.problems.map((p) => `\n    - ${p.kind}: ${p.detail.split('\n')[0]}`).join('')}`);
+  }
+}
+// 로그인 뒤 화면은 예시 데이터로 로컬에서만 확인한다
+if (!LIVE) {
+  for (const vp of VIEWPORTS) {
+    const ctx = await browser.newContext({ ...vp.opts, serviceWorkers: 'block', locale: 'ko-KR', timezoneId: 'Asia/Seoul' });
+    const shot = (n) => `${OUT}/screens/quest-holiday-${n}-${vp.key}.png`, t0 = Date.now();
+    const problems = await questHoliday(ctx, await ctx.newPage(), BASE, shot).catch((e) => [{ kind: '시나리오', detail: e.message.replace(/\s*\n\s*/g, ' ').slice(0, 600) }]);
+    await ctx.close();
+    results.push({ path: '/quest/', name: 'Learners Quest 공휴일 제외', viewport: vp.key, status: 200, ms: Date.now() - t0, problems, screenshot: shot('today') });
+    console.log(`${problems.length ? '✗' : '✓'} /quest/ 공휴일 제외 [${vp.key}]${problems.map((p) => `\n    - ${p.kind}: ${p.detail.split('\n')[0]}`).join('')}`);
   }
 }
 await browser.close();
