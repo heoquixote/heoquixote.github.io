@@ -378,6 +378,9 @@ table.rt tr:last-child td { border-bottom:0; }
 .badge.on .e { filter:none; opacity:1; }
 .badge.on .n { color:var(--text); }
 .badge.on .pg span { background:var(--lime); }
+.badge .h b { display:block; margin-top:2px; font-weight:650; color:var(--muted); }
+.badges-sep { grid-column:1/-1; margin-top:6px; font-size:12px; font-weight:700; color:var(--muted); }
+.badges-sep small { margin-left:6px; font-weight:400; color:var(--subtle); }
 
 /* Logs */
 .log-day { margin-bottom:18px; }
@@ -2642,6 +2645,45 @@ button.job-opt:not(:disabled):hover { border-color:color-mix(in srgb, var(--jc) 
 
   function countRoutine(id) { return state.logs.filter(function (l) { return l.routine_id === id && l.kind === 'routine'; }).length; }
   function maxRoutineStreak(id, all) { var st = all && all.rstreak && all.rstreak[id]; return st ? st.best : 0; }
+  // 가장 길게 이어진 구간. hit가 null이면 건너뛰고(끊지 않음), false면 끊김
+  function longestRun(list, hit) {
+    var run = 0, best = 0;
+    list.forEach(function (x) { var h = hit(x); if (h === null) return; run = h ? run + 1 : 0; if (run > best) best = run; });
+    return best;
+  }
+  // 고난도 업적: [이모지, 이름, 조건, 현재, 목표, 단위, 진행률(없으면 현재/목표), 현재 값 앞에 붙일 말]
+  // 특정 루틴 id에 묶지 않아 누구나 도전할 수 있고, 지난 기록의 최고치로 계산해 한 번 달성하면 지금 상태가 바뀌어도 유지됩니다.
+  function hardBadges(all) {
+    var routineBest = Object.keys(all.rstreak).reduce(function (m, id) { return Math.max(m, all.rstreak[id].best); }, 0);
+    // 보호권·복귀 포션으로 넘긴 날도 끊긴 것으로 봄. 예정 루틴이 없는 날과 아직 안 끝난 오늘은 제외
+    var pure = longestRun(all.days, function (x) { return x.perfect ? true : x.denom > 0 && x.date < all.today.date ? false : null; });
+    // 직접 만든 보스는 목표를 마음대로 정할 수 있어 세지 않고, 이번 주 보스는 잡은 뒤에만 셈
+    var bossRun = longestRun(all.bosses, function (b) { return b.custom ? null : b.defeated ? true : b.over ? false : null; });
+    var monthXp = {}, adhocDays = {};
+    all.days.forEach(function (x) {
+      var m = x.date.slice(0, 7); monthXp[m] = (monthXp[m] || 0) + x.xp;
+      var seen = {};
+      x.logs.forEach(function (l) { if (l.kind === 'adhoc' && !seen[l.category]) { seen[l.category] = 1; adhocDays[l.category] = (adhocDays[l.category] || 0) + 1; } });
+    });
+    var months = seasonMonths(all), top = RANKS.length - 1;
+    var masters = longestRun(months, function (m) { return rankFor(monthXp[m] || 0).i === top; });
+    var retros = longestRun(months, function (m) { return !!(state.retros[m] && state.retros[m].firstSaved); });
+    function full(map, goal) { return CAT_KEYS.filter(function (k) { return (map[k] || 0) >= goal; }).length; }
+    function fill(map, goal) { return CAT_KEYS.reduce(function (s, k) { return s + Math.min(1, (map[k] || 0) / goal); }, 0) / CAT_KEYS.length; }
+    return [
+      ['💯', '백일의 약속', '루틴 하나를 100회 연속 완료', routineBest, 100, '회', null, '최고'],
+      ['🥷', '맨몸의 러너', '보호권 없이 퍼펙트 30일 연속', pure, 30, '일', null, '최고'],
+      ['🏹', '연승 사냥꾼', '주간 보스 6주 연속 격파', bossRun, 6, '주', null, '최고'],
+      ['💎', '마스터의 품격', '시즌 랭크 마스터 3시즌 연속', masters, 3, '시즌', null, '최고'],
+      ['🌟', '오각형 러너', '능력치 5종 모두 1,000 XP', full(all.catXp, 1000), 5, '종', fill(all.catXp, 1000)],
+      ['🗺️', '만능 모험가', '능력치 5종에 비정기 기록 5일씩', full(adhocDays, 5), 5, '종', fill(adhocDays, 5)],
+      ['📚', '반년의 회고록', '월별 회고록 6개월 연속 제출', retros, 6, '개월', null, '최고'],
+      ['🧙', '전직의 정점', '3차 전직 완료 (LV 30부터)', jobPath().length, JOB_TIERS.length, '차', null]
+    ].map(function (h) {
+      var p = Math.min(1, h[6] === null ? h[3] / h[4] : h[6]);
+      return [h[0], h[1], h[2] + (p >= 1 ? '' : '<b>' + (h[7] || '지금') + ' ' + h[3] + ' / ' + h[4] + h[5] + '</b>'), p];
+    });
+  }
   function renderBadges(all) {
     var lv = levelFromXp(all.total).level;
     var adhoc = state.logs.filter(function (l) { return l.kind === 'adhoc'; }).length;
@@ -2670,11 +2712,12 @@ button.job-opt:not(:disabled):hover { border-color:color-mix(in srgb, var(--jc) 
       ['🤝', '파티 플레이', '파티퀘스트 첫 클리어', Math.min(1, all.partyClears)],
       ['🔗', '찰떡 파티', '파티 클리어 5일 연속', Math.min(1, all.bestCombo / 5)]
     ];
-    var on = B.filter(function (b) { return b[3] >= 1; }).length;
-    $('badgeCount').textContent = on + ' / ' + B.length;
-    $('badges').innerHTML = B.map(function (b) {
+    var H = hardBadges(all), every = B.concat(H);
+    $('badgeCount').textContent = every.filter(function (b) { return b[3] >= 1; }).length + ' / ' + every.length;
+    function card(b) {
       return '<div class="badge' + (b[3] >= 1 ? ' on' : '') + '"><span class="e">' + b[0] + '</span><span class="n">' + b[1] + '</span><span class="h">' + b[2] + '</span><span class="pg"><span style="width:' + Math.round(b[3] * 100) + '%"></span></span></div>';
-    }).join('');
+    }
+    $('badges').innerHTML = B.map(card).join('') + '<div class="badges-sep">고난도 <small>오래 쌓아야 열리는 업적</small></div>' + H.map(card).join('');
   }
 
   /* ---------- render: logs ---------- */
