@@ -30,7 +30,7 @@ n8n API 기본 주소: `https://hote.app.n8n.cloud/webhook/dl/` (각 앱 HTML �
 ## 영역별 주의사항
 
 ### kti/
-- 대시보드 페이지(`kti/index.html`)는 2026-12-11 사이트에서 내렸다. 메뉴·웹 대시보드 탭·스모크 테스트에서도 뺐다. 다시 올리려면 git 히스토리에서 `kti/index.html`을 복구하고 이 연결들을 되살린다.
+- 대시보드 페이지(`kti/index.html`)는 2026-12-11 사이트에서 내렸다. 메뉴·스모크 테스트에서도 뺐고, 이 페이지를 탭으로 보여 주던 웹 대시보드(`dashboard/index.html`)도 이후 내렸다. 다시 올리려면 git 히스토리에서 `kti/index.html`을 복구하고 이 연결들을 되살린다.
 - `kti/data/kti.json`은 `.github/workflows/kti-collect.yml`이 매일 07:17 KST에 `kti/collector/collect.py`로 갱신해 커밋한다. 손으로 수정하지 않는다.
 - 사람이 편집하는 파일은 `kti/data/events.csv`, `kti/data/schedule.csv`뿐이다. 이 두 파일이나 `kti/collector/**`가 main에 반영되면 수집 워크플로우가 자동 실행된다.
 
