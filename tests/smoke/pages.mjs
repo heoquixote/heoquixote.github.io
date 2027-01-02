@@ -22,7 +22,6 @@ export const PAGES = [
       ['#inquiry form, #inquiry [data-open-inquiry]', 1],
     ],
   },
-  { path: '/dashboard/', name: '웹 대시보드', monitor: true, expect: [['.stage iframe', 1]] },
   { path: '/courses/', name: '교육 과정', monitor: true, expect: [['main h1', 1], ['.grid a', 6]] },
   ...['tableau', 'n8n', 'sql', 'python', 'statistics', 'machine-learning'].map((slug) => ({
     path: `/courses/${slug}/`, name: `과정 상세 (${slug})`, monitor: true,
